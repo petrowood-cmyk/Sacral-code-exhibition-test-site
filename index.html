@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <script type="text/javascript" src="https://ff.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=52HN90shW8g48T4E8gUgX5WbcYxLGOkmbh-UMbmNXLdJstOHAcBGPGUtIprfXWZEJoLqptsRiSjve0PN7584mJ8XzVpKJZ8BTC1dhrjzZZ68HumoOBwr685f7IX06On1u1mWmWfI85N-0uEvxLlNDoQOB819pSHTwg4YC9w23qTrY3D6Q5FvJT0iSJBotjB0mVkKOEdlibwLN8gW-FU69Q0GrYljT9UgLB8XjltHdBm3A0gHAm38F8Qm4XSrcYDLFgt_VAQZvhUoZbrVItaxnlm5L2oryTqqzb212YJ4d9jGUMp_cwSqFXETkDrWPbok" charset="UTF-8"></script><style>
+  <style>
     :root {
       --bg: #ffffff;
       --text: #111111;
@@ -157,6 +157,26 @@
       display: block;
       width: 100%;
       height: 100%;
+    }
+    .model-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+    .model-placeholder.hidden {
+      opacity: 0;
+      visibility: hidden;
     }
     .model-controls {
       position: absolute;
@@ -366,7 +386,7 @@
   </header>
 
   <!-- ФОНОВЫЙ АУДИОФАЙЛ -->
-  <audio id="bgSound" loop preload="metadata">
+  <audio id="bgSound" loop preload="none">
     <source src="assets/media/soundtrack.m4a" type="audio/mp4">
   </audio>
 
@@ -404,6 +424,9 @@
     <section id="model">
       <span class="section-label">02 / Пространство · 3D-модель выставки</span>
       <div class="model-wrapper" id="modelWrapper">
+        <div class="model-placeholder" id="modelPlaceholder">
+          <span id="modelPlaceholderText">Прокрутите к залу или нажмите, чтобы открыть 3D-пространство</span>
+        </div>
         <div class="model-badge" id="pickedBadge"></div>
         <div id="hallCanvasHost"></div>
 
@@ -422,7 +445,7 @@
       </div>
       <div class="model-note">
         <span>ЛКМ — вращение · ПКМ / Shift+ЛКМ — перемещение · Колёсико — масштаб · Клик по объекту — инфо и подлёт</span>
-        <span id="modelStatus">Загрузка 3D-зала...</span>
+        <span id="modelStatus">Ожидание перехода к 3D-залу...</span>
       </div>
     </section>
 
@@ -438,42 +461,42 @@
 
       <div class="art-grid">
         <div class="art-card" data-artwork-key="svinkin">
-          <div class="art-img-box"><img src="assets/img/svinkin.png" alt="Снятие с креста" onerror="this.parentElement.innerText='[Фото: Снятие с креста]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/svinkin.png" alt="Снятие с креста" onerror="this.parentElement.innerText='[Фото: Снятие с креста]'"></div>
           <div class="art-title">«Снятие с креста»</div>
           <div class="art-author">А. А. Алексеев-Свинкин · 2002</div>
           <div class="art-desc">Тихая эмпатия вместо церковного или имперского пафоса.</div>
         </div>
 
         <div class="art-card" data-artwork-key="sazhaev">
-          <div class="art-img-box"><img src="assets/img/sazhaev.png" alt="Заговор чёрных бутылок" onerror="this.parentElement.innerText='[Фото: Заговор чёрных бутылок]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/sazhaev.png" alt="Заговор чёрных бутылок" onerror="this.parentElement.innerText='[Фото: Заговор чёрных бутылок]'"></div>
           <div class="art-title">«Заговор чёрных бутылок»</div>
           <div class="art-author">М. П. Сажаев · 1995</div>
           <div class="art-desc">Гротескная метафора кулуарного сговора и слепоты.</div>
         </div>
 
         <div class="art-card" data-artwork-key="vishnya1">
-          <div class="art-img-box"><img src="assets/img/vishnya1.png" alt="Трон Люцифера" onerror="this.parentElement.innerText='[Фото: Трон Люцифера]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/vishnya1.png" alt="Трон Люцифера" onerror="this.parentElement.innerText='[Фото: Трон Люцифера]'"></div>
           <div class="art-title">«Трон Люцифера»</div>
           <div class="art-author">И. Б. Вишня · 2012</div>
           <div class="art-desc">Расщеплённый образ земной и темной власти.</div>
         </div>
 
         <div class="art-card" data-artwork-key="stepanov">
-          <div class="art-img-box"><img src="assets/img/stepanov.png" alt="Пир Валтасара" onerror="this.parentElement.innerText='[Фото: Пир Валтасара]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/stepanov.png" alt="Пир Валтасара" onerror="this.parentElement.innerText='[Фото: Пир Валтасара]'"></div>
           <div class="art-title">«Пир Валтасара»</div>
           <div class="art-author">В. А. Степанов · 1994</div>
           <div class="art-desc">Опьянение безнаказанностью и слепота власти накануне краха.</div>
         </div>
 
         <div class="art-card" data-artwork-key="brusilovsky">
-          <div class="art-img-box"><img src="assets/img/brusilovsky.png" alt="Изгнание из Рая" onerror="this.parentElement.innerText='[Фото: Изгнание из Рая]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/brusilovsky.png" alt="Изгнание из Рая" onerror="this.parentElement.innerText='[Фото: Изгнание из Рая]'"></div>
           <div class="art-title">«Изгнание из Рая»</div>
           <div class="art-author">М. Ш. Брусиловский · 2001</div>
           <div class="art-desc">Центральный сдвиг регистра: горькая ирония вместо священного ужаса.</div>
         </div>
 
         <div class="art-card" data-artwork-key="vishnya2">
-          <div class="art-img-box"><img src="assets/img/vishnya2.png" alt="Высказывание N3" onerror="this.parentElement.innerText='[Фото: Чип Малевича]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/vishnya2.png" alt="Высказывание N3" onerror="this.parentElement.innerText='[Фото: Чип Малевича]'"></div>
           <div class="art-title">«Высказывание N3. Чип Малевича. Либ.Рев.»</div>
           <div class="art-author">И. Б. Вишня · 2007</div>
           <div class="art-desc">Предельный разрыв: конфликт религиозного канона и жесткой публицистики.</div>
@@ -489,7 +512,7 @@
       <div class="focus-artwork" data-artwork-key="kupriyanov">
         <span class="section-label">Центральная визуальная точка зала</span>
         <div class="focus-img-wrap">
-          <img src="assets/img/kupriyanov.png" alt="Не отвержи мене от лица Твоего" onerror="this.parentElement.innerHTML='<div style=&quot;padding:120px 20px;color:#767676;&quot;>[ Фотография крупного формата: Владимир Куприянов ]</div>'">
+          <img loading="lazy" src="assets/img/kupriyanov.png" alt="Не отвержи мене от лица Твоего" onerror="this.parentElement.innerHTML='<div style=&quot;padding:120px 20px;color:#767676;&quot;>[ Фотография крупного формата: Владимир Куприянов ]</div>'">
         </div>
         <h4>«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»</h4>
         <div class="art-author">Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма</div>
@@ -506,21 +529,21 @@
 
       <div class="art-grid" style="margin-bottom: 0;">
         <div class="art-card" data-artwork-key="metelev1">
-          <div class="art-img-box"><img src="assets/img/metelev1.jpg" alt="Вид с террасы Понтия Пилата" onerror="this.parentElement.innerText='[Левое крыло: Метелев 1970-е]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/metelev1.jpg" alt="Вид с террасы Понтия Пилата" onerror="this.parentElement.innerText='[Левое крыло: Метелев 1970-е]'"></div>
           <div class="art-title">«Вид с террасы Понтия Пилата»</div>
           <div class="art-author">Г. С. Метелев · 1972–1973</div>
           <div class="art-desc">Попытка уйти от исторического выбора и дистанцироваться.</div>
         </div>
 
         <div class="art-card" data-artwork-key="albert">
-          <div class="art-img-box"><img src="assets/img/albert.png" alt="Эту работу художник написал собственной кровью" onerror="this.parentElement.innerText='[Центр: Юрий Альберт 2004]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/albert.png" alt="Эту работу художник написал собственной кровью" onerror="this.parentElement.innerText='[Центр: Юрий Альберт 2004]'"></div>
           <div class="art-title">«Эту работу художник написал собственной кровью»</div>
           <div class="art-author">Ю. Ф. Альберт · 2004 (Концептуализм)</div>
           <div class="art-desc">Отказ от метафоры. Буквальный биологический след автора вместо риторики.</div>
         </div>
 
         <div class="art-card" data-artwork-key="metelev2">
-          <div class="art-img-box"><img src="assets/img/metelev2.jpg" alt="Чтобы руки были чистыми" onerror="this.parentElement.innerText='[Правое крыло: Г. С. Метелев «Чтобы руки были чистыми», 1991–1993]'"></div>
+          <div class="art-img-box"><img loading="lazy" src="assets/img/metelev2.jpg" alt="Чтобы руки были чистыми" onerror="this.parentElement.innerText='[Правое крыло: Г. С. Метелев «Чтобы руки были чистыми», 1991–1993]'"></div>
           <div class="art-title">«Чтобы руки были чистыми»</div>
           <div class="art-author">Г. С. Метелев · 1991–1993</div>
           <div class="art-desc">Монохромная аскеза как итог тридцатилетней эволюции мастера.</div>
@@ -539,7 +562,7 @@
             «Страсти Жанны д’Арк» (К. Т. Дрейер) & «Земля» (А. Довженко)
           </p>
           <div class="video-box">
-            <video id="archiveVideo" width="100%" height="100%" controls preload="metadata" loop playsinline style="background:#000;">
+            <video id="archiveVideo" width="100%" height="100%" controls preload="none" loop playsinline style="background:#000;">
               <source src="assets/media/video-montage.mp4" type="video/mp4">
             </video>
           </div>
@@ -556,7 +579,7 @@
           </p>
           <div style="background: #fff; border: 1px solid var(--border); padding: 24px; text-align: center;">
             <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Звуковая дорожка экспозиции</p>
-            <audio id="playerSound" controls preload="metadata" style="width: 100%;">
+            <audio id="playerSound" controls preload="none" style="width: 100%;">
               <source src="assets/media/soundtrack.m4a" type="audio/mp4">
             </audio>
           </div>
@@ -601,11 +624,6 @@
   </script>
 
   <script type="module">
-  import * as THREE from 'three';
-  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
   // --- СПРАВОЧНИК РАБОТ ИЗ КАТАЛОГА ---
   const ARTWORKS = {
     svinkin: {
@@ -672,29 +690,26 @@
 
   // Привязка точных paintingId из 3D-модели (exhibition-model.glb) к карточкам каталога ARTWORKS
   const PAINTING_ID_MAP = {
-    // Второй регистр · Центральная стена (wallId: 5C, 5.0 × 2.0 м)
     'pl-1794584366130-lr9a': 'kupriyanov',
-
-    // Точка сборки · Алтарный триптих (wallId: 5DIII — левое крыло, центр, правое крыло)
     'pl-1794584984013-f4kt': 'metelev1',
     'pl-1794585068509-bfol': 'albert',
     'pl-1794584926025-ryad': 'metelev2',
-
-    // Первый регистр · Стена 5A
     'pl-1794585607526-f6sj': 'svinkin',
     'pl-1794586030990-b7kw': 'sazhaev',
     'pl-1794586108206-g98e': 'vishnya1',
     'pl-1795357623171-8wf0': 'stepanov',
-
-    // Первый регистр · Стена 5B
     'pl-1794586388730-9zc1': 'brusilovsky',
     'pl-1794586510311-5svb': 'vishnya2',
-
-    // Дополнительные рамы в 3D-зале (wallId: 5BII, 5DI)
     'pl-1794586694154-c8us': 'svinkin',
     'pl-1794584564420-9hww': 'sazhaev',
     'pl-1794584641164-93ts': 'vishnya1'
   };
+
+  const pickedBadge = document.getElementById('pickedBadge');
+  const statusEl = document.getElementById('modelStatus');
+  const modelWrapper = document.getElementById('modelWrapper');
+  const modelPlaceholder = document.getElementById('modelPlaceholder');
+  const modelPlaceholderText = document.getElementById('modelPlaceholderText');
 
   function collectNodeStrings(node) {
     const parts = [];
@@ -812,332 +827,416 @@
     }
   });
 
-  // --- THREE.JS 3D-ЗАЛ ---
-  const host = document.getElementById('hallCanvasHost');
-  const statusEl = document.getElementById('modelStatus');
-  const pickedBadge = document.getElementById('pickedBadge');
-  const screenVideoBtn = document.getElementById('screenVideoBtn');
+  // --- ЛЕНИВАЯ ИНИЦИАЛИЗАЦИЯ THREE.JS 3D-ЗАЛА ---
+  let hallInitialized = false;
+  let hallInViewport = false;
+  let pendingCameraPreset = null;
 
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x16181c);
+  const isMobileDevice = () =>
+    window.matchMedia('(max-width: 900px)').matches ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
 
-  const camera = new THREE.PerspectiveCamera(
-    48,
-    Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
-    0.1,
-    200
-  );
-  camera.position.set(6.75, 2.1, 4.2);
+  async function initHall() {
+    if (hallInitialized) return;
+    hallInitialized = true;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setSize(host.clientWidth, host.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  host.appendChild(renderer.domElement);
+    statusEl.innerText = 'Инициализация 3D-сцены...';
+    modelPlaceholderText.innerText = 'Подготовка 3D-зала...';
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.45;
+    // Даём браузеру завершить отрисовку кадра интерфейса перед загрузкой модулей и созданием WebGL
+    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, 0.65));
+    const [
+      THREE,
+      { GLTFLoader },
+      { OrbitControls },
+      { RoomEnvironment }
+    ] = await Promise.all([
+      import('three'),
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/controls/OrbitControls.js'),
+      import('three/addons/environments/RoomEnvironment.js')
+    ]);
 
-  const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.85);
-  dirLight.position.set(8, 9, 6);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(1024, 1024);
-  scene.add(dirLight);
+    const mobile = isMobileDevice();
+    const host = document.getElementById('hallCanvasHost');
+    const screenVideoBtn = document.getElementById('screenVideoBtn');
 
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.06;
-  controls.maxDistance = 30;
-  controls.target.set(6.75, 1.5, -3.5);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x16181c);
 
-  const presets = {
-    overview: { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
-    leftWall: { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
-    center:   { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
-    triptych: { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
-  };
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
+      0.1,
+      200
+    );
+    camera.position.set(6.75, 2.1, 4.2);
 
-  let animGoal = null;
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !mobile,
+      powerPreference: mobile ? 'default' : 'high-performance'
+    });
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = !mobile;
+    if (!mobile) {
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
+    host.appendChild(renderer.domElement);
 
-  function flyTo(posVec, targetVec) {
-    animGoal = {
-      pos: posVec.clone(),
-      target: targetVec.clone()
+    // Освещение: на мобильных без тяжёлого PMREMGenerator + RoomEnvironment на старте
+    scene.add(new THREE.AmbientLight(0xffffff, mobile ? 0.65 : 0.4));
+    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, mobile ? 0.85 : 0.65));
+
+    const dirLight = new THREE.DirectionalLight(0xfff4e0, mobile ? 0.95 : 0.85);
+    dirLight.position.set(8, 9, 6);
+    if (!mobile) {
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(1024, 1024);
+    }
+    scene.add(dirLight);
+
+    if (!mobile) {
+      requestAnimationFrame(() => {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 0.45;
+      });
+    }
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxDistance = 30;
+    controls.target.set(6.75, 1.5, -3.5);
+
+    const presets = {
+      overview: { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
+      leftWall: { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
+      center:   { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
+      triptych: { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
     };
-  }
 
-  function flyToPreset(key) {
-    const p = presets[key];
-    if (!p) return;
-    flyTo(new THREE.Vector3(...p.pos), new THREE.Vector3(...p.target));
-    document.querySelectorAll('#camButtons .model-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.cam === key);
+    let animGoal = null;
+
+    function flyTo(posVec, targetVec) {
+      animGoal = {
+        pos: posVec.clone(),
+        target: targetVec.clone()
+      };
+    }
+
+    function flyToPreset(key) {
+      const p = presets[key];
+      if (!p) return;
+      flyTo(new THREE.Vector3(...p.pos), new THREE.Vector3(...p.target));
+      document.querySelectorAll('#camButtons .model-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cam === key);
+      });
+    }
+
+    function flyToObjectSafe(targetObj, hitPoint) {
+      const box = new THREE.Box3().setFromObject(targetObj);
+      const center = box.isEmpty() ? hitPoint.clone() : box.getCenter(new THREE.Vector3());
+      const size = box.isEmpty()
+        ? new THREE.Vector3(1.2, 1.2, 0.2)
+        : box.getSize(new THREE.Vector3());
+
+      const maxDim = Math.max(size.x, size.y, size.z, 0.9);
+      const fovRad = THREE.MathUtils.degToRad(camera.fov);
+      const idealDist = THREE.MathUtils.clamp((maxDim * 1.45) / Math.tan(fovRad / 2), 2.0, 7.5);
+
+      const toCamera = camera.position.clone().sub(center);
+      if (toCamera.lengthSq() < 0.0001) {
+        toCamera.copy(camera.position).sub(controls.target);
+      }
+      if (toCamera.lengthSq() < 0.0001) {
+        toCamera.set(0, 0, 1);
+      }
+      toCamera.normalize();
+
+      const currentDist = camera.position.distanceTo(center);
+      const finalDist = THREE.MathUtils.clamp(Math.min(currentDist, idealDist), 1.8, 7.5);
+
+      const desiredPos = center.clone().addScaledVector(toCamera, finalDist);
+      desiredPos.y = THREE.MathUtils.clamp(desiredPos.y, center.y - 0.2, center.y + 1.1);
+
+      document.querySelectorAll('#camButtons .model-btn').forEach((btn) => btn.classList.remove('active'));
+      flyTo(desiredPos, center);
+    }
+
+    document.getElementById('camButtons').addEventListener('click', (e) => {
+      const key = e.target.dataset.cam;
+      if (key) flyToPreset(key);
+    });
+
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+      hideBadge();
+      flyToPreset('overview');
+    });
+
+    // --- ВИДЕО НА ЭКРАНЕ В 3D-ЗАЛЕ ---
+    let mediaScreenObj = null;
+    let videoTexture = null;
+    let screenVideoEnabled = false;
+
+    const screenVideoEl = document.createElement('video');
+    screenVideoEl.src = 'assets/media/video-montage.mp4';
+    screenVideoEl.loop = true;
+    screenVideoEl.muted = true;
+    screenVideoEl.playsInline = true;
+    screenVideoEl.preload = 'none';
+    screenVideoEl.crossOrigin = 'anonymous';
+
+    screenVideoBtn.addEventListener('click', async () => {
+      if (!mediaScreenObj) {
+        statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «04 / Медиакомпоненты»';
+        return;
+      }
+      if (!screenVideoEnabled) {
+        try {
+          if (!videoTexture) {
+            videoTexture = new THREE.VideoTexture(screenVideoEl);
+            videoTexture.colorSpace = THREE.SRGBColorSpace;
+          }
+          await screenVideoEl.play();
+          mediaScreenObj.traverse((child) => {
+            if (child.isMesh && child.material) {
+              child.material = child.material.clone();
+              child.material.map = videoTexture;
+              child.material.emissiveMap = videoTexture;
+              child.material.emissive = new THREE.Color(0xffffff);
+              child.material.emissiveIntensity = 0.65;
+              child.material.needsUpdate = true;
+            }
+          });
+          screenVideoEnabled = true;
+          screenVideoBtn.classList.add('active');
+          screenVideoBtn.innerText = 'Видео на экране: Вкл';
+        } catch (err) {
+          console.error(err);
+          statusEl.innerText = 'Не удалось запустить видео на экране';
+        }
+      } else {
+        screenVideoEl.pause();
+        screenVideoEnabled = false;
+        screenVideoBtn.classList.remove('active');
+        screenVideoBtn.innerText = 'Видео на экране: Выкл';
+      }
+    });
+
+    // --- ЗАГРУЗКА GLB ---
+    const loader = new GLTFLoader();
+    const modelCandidates = [
+      new URL('./assets/3d/exhibition-model.glb', import.meta.url).href,
+      new URL('./exhibition-model.glb', import.meta.url).href
+    ];
+
+    let modelRoot = null;
+
+    function tryLoadModel(index) {
+      if (index >= modelCandidates.length) {
+        statusEl.innerText = 'Ошибка загрузки GLB: проверьте путь assets/3d/exhibition-model.glb';
+        modelPlaceholderText.innerText = 'Не удалось загрузить 3D-модель зала';
+        return;
+      }
+      loader.load(
+        modelCandidates[index],
+        (gltf) => {
+          modelRoot = gltf.scene;
+          const foundIds = [];
+
+          modelRoot.traverse((obj) => {
+            if (obj.isMesh && !mobile) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+            }
+            if (obj.userData) {
+              if (obj.userData.isMediaScreen) mediaScreenObj = obj;
+              if (obj.userData.paintingId) {
+                foundIds.push({
+                  name: obj.name,
+                  paintingId: obj.userData.paintingId,
+                  wallId: obj.userData.wallId || null,
+                  title: obj.userData.title || null
+                });
+              }
+            }
+          });
+
+          if (foundIds.length) {
+            console.log('[3D Exhibition] Найденные paintingId в сцене:', foundIds);
+          }
+
+          scene.add(modelRoot);
+
+          const box = new THREE.Box3().setFromObject(modelRoot);
+          if (!box.isEmpty()) {
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            controls.target.copy(center);
+            presets.overview.target = [center.x, center.y, center.z];
+            presets.overview.pos = [
+              center.x,
+              center.y + Math.max(0.8, size.y * 0.25),
+              center.z + Math.max(3.5, size.z * 0.65)
+            ];
+            camera.position.set(...presets.overview.pos);
+            controls.update();
+          }
+
+          if (pendingCameraPreset) {
+            flyToPreset(pendingCameraPreset);
+            pendingCameraPreset = null;
+          }
+
+          modelPlaceholder.classList.add('hidden');
+          statusEl.innerText = '3D-зал загружен · Нажмите на картину для подлёта и описания';
+          renderer.render(scene, camera);
+        },
+        (xhr) => {
+          if (xhr.total > 0) {
+            const pct = Math.round((xhr.loaded / xhr.total) * 100);
+            statusEl.innerText = `Загрузка 3D-зала: ${pct}%`;
+            modelPlaceholderText.innerText = `Загрузка 3D-зала: ${pct}%`;
+          }
+        },
+        () => tryLoadModel(index + 1)
+      );
+    }
+
+    tryLoadModel(0);
+
+    // --- КЛИК ПО ЭКСПОНАТАМ + АВТОПОДЛЁТ ---
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      animGoal = null;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!modelRoot) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(modelRoot, true);
+      if (!hits.length) {
+        hideBadge();
+        return;
+      }
+
+      const firstHit = hits[0];
+      let cur = firstHit.object;
+      let paintingNode = null;
+      let artPlaneNode = null;
+      let isMediaScreen = false;
+      let wallId = '';
+
+      while (cur) {
+        const ud = cur.userData || {};
+        if (ud.isMediaScreen) isMediaScreen = true;
+        if (!wallId && ud.wallId) wallId = String(ud.wallId);
+        if (!artPlaneNode && (ud.isArtPlane || /artplane/i.test(cur.name || ''))) {
+          artPlaneNode = cur;
+        }
+        if (!paintingNode && ud.paintingId) {
+          paintingNode = cur;
+        }
+        cur = cur.parent;
+      }
+
+      const targetNode = paintingNode || artPlaneNode || firstHit.object;
+      const art = resolveArtwork(targetNode, firstHit.object);
+
+      if (isMediaScreen) {
+        showBadge(
+          `<strong>Архивный видеокомментарий (1928–1930)</strong>` +
+          `<br><span style="opacity:.8">«Страсти Жанны д’Арк» & «Земля»</span>` +
+          `<br><span style="display:block;margin-top:6px;opacity:.92">Кино переносит сакральный жест из церковного пространства в крупный план человеческого лица.</span>`
+        );
+        flyToObjectSafe(targetNode, firstHit.point);
+        return;
+      }
+
+      if (art) {
+        showBadge(
+          `<strong>${art.title}</strong>` +
+          (art.meta ? `<br><span style="opacity:.78">${art.meta}</span>` : '') +
+          (art.desc ? `<br><span style="display:block;margin-top:6px;opacity:.92">${art.desc}</span>` : '')
+        );
+        flyToObjectSafe(targetNode, firstHit.point);
+      } else if (wallId) {
+        showBadge(`<strong>Стена: ${wallId}</strong>`);
+      } else {
+        hideBadge();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!host.clientWidth || !host.clientHeight) return;
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    });
+
+    // Рендерим кадры только когда 3D-зал виден в области просмотра
+    renderer.setAnimationLoop(() => {
+      if (!hallInViewport && !animGoal) return;
+      if (animGoal) {
+        camera.position.lerp(animGoal.pos, 0.08);
+        controls.target.lerp(animGoal.target, 0.08);
+        if (camera.position.distanceTo(animGoal.pos) < 0.02 && controls.target.distanceTo(animGoal.target) < 0.02) {
+          animGoal = null;
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
     });
   }
 
-  // Безопасный подлёт: всегда ставим камеру со стороны текущей позиции камеры относительно объекта
-  function flyToObjectSafe(targetObj, hitPoint) {
-    const box = new THREE.Box3().setFromObject(targetObj);
-    const center = box.isEmpty() ? hitPoint.clone() : box.getCenter(new THREE.Vector3());
-    const size = box.isEmpty()
-      ? new THREE.Vector3(1.2, 1.2, 0.2)
-      : box.getSize(new THREE.Vector3());
-
-    const maxDim = Math.max(size.x, size.y, size.z, 0.9);
-    const fovRad = THREE.MathUtils.degToRad(camera.fov);
-    const idealDist = THREE.MathUtils.clamp((maxDim * 1.45) / Math.tan(fovRad / 2), 2.0, 7.5);
-
-    // Вектор от центра объекта к камере (чтобы не пролетать сквозь стену)
-    const toCamera = camera.position.clone().sub(center);
-    if (toCamera.lengthSq() < 0.0001) {
-      toCamera.copy(camera.position).sub(controls.target);
-    }
-    if (toCamera.lengthSq() < 0.0001) {
-      toCamera.set(0, 0, 1);
-    }
-    toCamera.normalize();
-
-    const currentDist = camera.position.distanceTo(center);
-    // Не подлетаем ближе 1.8 м и не отлетаем дальше idealDist
-    const finalDist = THREE.MathUtils.clamp(Math.min(currentDist, idealDist), 1.8, 7.5);
-
-    const desiredPos = center.clone().addScaledVector(toCamera, finalDist);
-    // Держим высоту на уровне глаз или чуть выше центра экспоната
-    desiredPos.y = THREE.MathUtils.clamp(desiredPos.y, center.y - 0.2, center.y + 1.1);
-
-    document.querySelectorAll('#camButtons .model-btn').forEach((btn) => btn.classList.remove('active'));
-    flyTo(desiredPos, center);
-  }
-
+  // Если пользователь нажал на кнопку камеры до загрузки 3D-зала — запускаем инициализацию сразу
   document.getElementById('camButtons').addEventListener('click', (e) => {
     const key = e.target.dataset.cam;
-    if (key) flyToPreset(key);
-  });
-
-  document.getElementById('resetCamBtn').addEventListener('click', () => {
-    hideBadge();
-    flyToPreset('overview');
-  });
-
-  // --- ВИДЕО НА ЭКРАНЕ В 3D-ЗАЛЕ ---
-  let mediaScreenObj = null;
-  let videoTexture = null;
-  let screenVideoEnabled = false;
-
-  const screenVideoEl = document.createElement('video');
-  screenVideoEl.src = 'assets/media/video-montage.mp4';
-  screenVideoEl.loop = true;
-  screenVideoEl.muted = true;
-  screenVideoEl.playsInline = true;
-  screenVideoEl.crossOrigin = 'anonymous';
-
-  screenVideoBtn.addEventListener('click', async () => {
-    if (!mediaScreenObj) {
-      statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «04 / Медиакомпоненты»';
-      return;
-    }
-    if (!screenVideoEnabled) {
-      try {
-        if (!videoTexture) {
-          videoTexture = new THREE.VideoTexture(screenVideoEl);
-          videoTexture.colorSpace = THREE.SRGBColorSpace;
-        }
-        await screenVideoEl.play();
-        mediaScreenObj.traverse((child) => {
-          if (child.isMesh && child.material) {
-            child.material = child.material.clone();
-            child.material.map = videoTexture;
-            child.material.emissiveMap = videoTexture;
-            child.material.emissive = new THREE.Color(0xffffff);
-            child.material.emissiveIntensity = 0.65;
-            child.material.needsUpdate = true;
-          }
-        });
-        screenVideoEnabled = true;
-        screenVideoBtn.classList.add('active');
-        screenVideoBtn.innerText = 'Видео на экране: Вкл';
-      } catch (err) {
-        console.error(err);
-        statusEl.innerText = 'Не удалось запустить видео на экране';
-      }
-    } else {
-      screenVideoEl.pause();
-      screenVideoEnabled = false;
-      screenVideoBtn.classList.remove('active');
-      screenVideoBtn.innerText = 'Видео на экране: Выкл';
+    if (key && !hallInitialized) {
+      pendingCameraPreset = key;
+      initHall();
     }
   });
 
-  // --- ЗАГРУЗКА GLB ---
-  const loader = new GLTFLoader();
-  const modelCandidates = [
-    new URL('./assets/3d/exhibition-model.glb', import.meta.url).href,
-    new URL('./exhibition-model.glb', import.meta.url).href
-  ];
+  modelWrapper.addEventListener('pointerdown', () => {
+    if (!hallInitialized) initHall();
+  }, { once: true });
 
-  let modelRoot = null;
-
-  function tryLoadModel(index) {
-    if (index >= modelCandidates.length) {
-      statusEl.innerText = 'Ошибка загрузки GLB: проверьте путь assets/3d/exhibition-model.glb';
-      return;
-    }
-    loader.load(
-      modelCandidates[index],
-      (gltf) => {
-        modelRoot = gltf.scene;
-        const foundIds = [];
-
-        modelRoot.traverse((obj) => {
-          if (obj.isMesh) {
-            obj.castShadow = true;
-            obj.receiveShadow = true;
+  // Отслеживаем появление блока #modelWrapper в области видимости
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          hallInViewport = entry.isIntersecting;
+          if (entry.isIntersecting && !hallInitialized) {
+            initHall();
           }
-          if (obj.userData) {
-            if (obj.userData.isMediaScreen) mediaScreenObj = obj;
-            if (obj.userData.paintingId) {
-              foundIds.push({
-                name: obj.name,
-                paintingId: obj.userData.paintingId,
-                wallId: obj.userData.wallId || null,
-                title: obj.userData.title || null
-              });
-            }
-          }
-        });
-
-        if (foundIds.length) {
-          console.log('[3D Exhibition] Найденные paintingId в сцене:', foundIds);
-        }
-
-        scene.add(modelRoot);
-
-        const box = new THREE.Box3().setFromObject(modelRoot);
-        if (!box.isEmpty()) {
-          const center = box.getCenter(new THREE.Vector3());
-          const size = box.getSize(new THREE.Vector3());
-          controls.target.copy(center);
-          presets.overview.target = [center.x, center.y, center.z];
-          presets.overview.pos = [
-            center.x,
-            center.y + Math.max(0.8, size.y * 0.25),
-            center.z + Math.max(3.5, size.z * 0.65)
-          ];
-          camera.position.set(...presets.overview.pos);
-          controls.update();
-        }
-        statusEl.innerText = '3D-зал загружен · Нажмите на картину для подлёта и описания';
-      },
-      (xhr) => {
-        if (xhr.total > 0) {
-          statusEl.innerText = `Загрузка 3D-зала: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
         }
       },
-      () => tryLoadModel(index + 1)
+      { rootMargin: '250px 0px' }
     );
+    observer.observe(modelWrapper);
+  } else {
+    hallInViewport = true;
+    window.addEventListener('load', () => setTimeout(initHall, 300), { once: true });
   }
-
-  tryLoadModel(0);
-
-  // --- КЛИК ПО ЭКСПОНАТАМ + АВТОПОДЛЁТ ---
-  const raycaster = new THREE.Raycaster();
-  const pointer = new THREE.Vector2();
-  let downPos = { x: 0, y: 0 };
-
-  renderer.domElement.addEventListener('pointerdown', (e) => {
-    downPos = { x: e.clientX, y: e.clientY };
-    animGoal = null;
-  });
-
-  renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!modelRoot) return;
-    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    if (dist > 6) return;
-
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObject(modelRoot, true);
-    if (!hits.length) {
-      hideBadge();
-      return;
-    }
-
-    const firstHit = hits[0];
-    let cur = firstHit.object;
-    let paintingNode = null;
-    let artPlaneNode = null;
-    let isMediaScreen = false;
-    let wallId = '';
-
-    while (cur) {
-      const ud = cur.userData || {};
-      if (ud.isMediaScreen) isMediaScreen = true;
-      if (!wallId && ud.wallId) wallId = String(ud.wallId);
-      if (!artPlaneNode && (ud.isArtPlane || /artplane/i.test(cur.name || ''))) {
-        artPlaneNode = cur;
-      }
-      if (!paintingNode && ud.paintingId) {
-        paintingNode = cur;
-      }
-      cur = cur.parent;
-    }
-
-    const targetNode = paintingNode || artPlaneNode || firstHit.object;
-    const art = resolveArtwork(targetNode, firstHit.object);
-
-    if (isMediaScreen) {
-      showBadge(
-        `<strong>Архивный видеокомментарий (1928–1930)</strong>` +
-        `<br><span style="opacity:.8">«Страсти Жанны д’Арк» & «Земля»</span>` +
-        `<br><span style="display:block;margin-top:6px;opacity:.92">Кино переносит сакральный жест из церковного пространства в крупный план человеческого лица.</span>`
-      );
-      flyToObjectSafe(targetNode, firstHit.point);
-      return;
-    }
-
-    if (art) {
-      showBadge(
-        `<strong>${art.title}</strong>` +
-        (art.meta ? `<br><span style="opacity:.78">${art.meta}</span>` : '') +
-        (art.desc ? `<br><span style="display:block;margin-top:6px;opacity:.92">${art.desc}</span>` : '')
-      );
-      flyToObjectSafe(targetNode, firstHit.point);
-    } else if (wallId) {
-      showBadge(`<strong>Стена: ${wallId}</strong>`);
-    } else {
-      hideBadge();
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (!host.clientWidth || !host.clientHeight) return;
-    camera.aspect = host.clientWidth / host.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(host.clientWidth, host.clientHeight);
-  });
-
-  renderer.setAnimationLoop(() => {
-    if (animGoal) {
-      camera.position.lerp(animGoal.pos, 0.08);
-      controls.target.lerp(animGoal.target, 0.08);
-      if (camera.position.distanceTo(animGoal.pos) < 0.02 && controls.target.distanceTo(animGoal.target) < 0.02) {
-        animGoal = null;
-      }
-    }
-    controls.update();
-    renderer.render(scene, camera);
-  });
 </script>
 </body>
 </html>
