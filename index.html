@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -29,7 +28,6 @@
 
     a { color: inherit; text-decoration: none; }
 
-    /* --- НАВИГАЦИЯ В СТИЛЕ МУЗЕЯ --- */
     header {
       position: sticky;
       top: 0;
@@ -48,7 +46,7 @@
     .brand { font-weight: 500; text-transform: uppercase; }
     nav { display: flex; gap: 32px; }
     nav a:hover { color: var(--muted); }
-    
+
     .sound-toggle {
       border: 1px solid var(--border);
       padding: 6px 14px;
@@ -70,9 +68,8 @@
     }
     .indicator.active { background: #00bb34; }
 
-    /* --- СЕТКА И БЛОКИ --- */
     .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
-    
+
     section {
       padding: 100px 0;
       border-bottom: 1px solid var(--border);
@@ -88,7 +85,6 @@
       display: block;
     }
 
-    /* --- 01 HERO --- */
     .hero {
       padding-top: 120px;
       padding-bottom: 90px;
@@ -118,7 +114,6 @@
     }
     .hero-meta span { color: var(--muted); display: block; margin-bottom: 4px; }
 
-    /* --- КУРАТОРСКИЙ ТЕКСТ --- */
     .curator-grid {
       display: grid;
       grid-template-columns: 1fr 2fr;
@@ -140,21 +135,24 @@
     }
     .text-columns p { margin-bottom: 24px; text-align: justify; }
 
-    /* --- 02 3D МОДЕЛЬ ЗАЛА --- */
+    /* --- 02 3D МОДЕЛЬ ЗАЛА (THREE.JS) --- */
     .model-wrapper {
       width: 100%;
       height: 75vh;
-      min-height: 500px;
+      min-height: 520px;
       border: 1px solid var(--border);
-      background: #fafafa;
+      background: #121417;
       position: relative;
       overflow: hidden;
     }
-    model-viewer {
+    #hallCanvasHost {
       width: 100%;
       height: 100%;
-      background-color: #f6f6f6;
-      --poster-color: #f6f6f6;
+    }
+    #hallCanvasHost canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
     .model-controls {
       position: absolute;
@@ -167,16 +165,18 @@
       pointer-events: none;
       gap: 12px;
       flex-wrap: wrap;
+      z-index: 5;
     }
     .model-control-group {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
       padding: 6px;
       border: 1px solid var(--border);
       border-radius: 40px;
+      flex-wrap: wrap;
     }
     .model-btn {
       border: none;
@@ -189,22 +189,20 @@
       cursor: pointer;
       transition: background 0.2s ease, color 0.2s ease;
     }
-    .model-btn:hover {
-      background: #efefef;
-    }
-    .model-btn.active {
-      background: var(--text);
+    .model-btn:hover { background: #efefef; }
+    .model-btn.active { background: var(--text); color: #fff; }
+    .model-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 5;
+      background: rgba(17, 17, 17, 0.82);
       color: #fff;
-    }
-    .model-select {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      font-family: var(--font);
+      padding: 8px 14px;
+      border-radius: 8px;
       font-size: 12px;
-      color: var(--text);
-      outline: none;
-      cursor: pointer;
+      max-width: 360px;
+      display: none;
     }
     .model-note {
       font-size: 12px;
@@ -212,22 +210,14 @@
       margin-top: 12px;
       display: flex;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    /* --- 03 КАТАЛОГ РАБОТ ПО РЕГИСТРАМ --- */
-    .register-header {
-      margin-bottom: 50px;
-    }
-    .register-header h3 {
-      font-size: 32px;
-      font-weight: 400;
-      letter-spacing: -0.02em;
-    }
-    .register-header p {
-      color: var(--muted);
-      font-size: 16px;
-      margin-top: 6px;
-    }
+    /* --- 03 КАТАЛОГ --- */
+    .register-header { margin-bottom: 50px; }
+    .register-header h3 { font-size: 32px; font-weight: 400; letter-spacing: -0.02em; }
+    .register-header p { color: var(--muted); font-size: 16px; margin-top: 6px; }
 
     .art-grid {
       display: grid;
@@ -235,10 +225,7 @@
       gap: 40px;
       margin-bottom: 80px;
     }
-    .art-card {
-      display: flex;
-      flex-direction: column;
-    }
+    .art-card { display: flex; flex-direction: column; }
     .art-img-box {
       width: 100%;
       aspect-ratio: 4/3;
@@ -260,17 +247,12 @@
       object-fit: cover;
       transition: transform 0.4s ease;
     }
-    .art-img-box:has(img) {
-      padding: 0;
-    }
-    .art-card:hover .art-img-box img {
-      transform: scale(1.02);
-    }
+    .art-img-box:has(img) { padding: 0; }
+    .art-card:hover .art-img-box img { transform: scale(1.02); }
     .art-title { font-weight: 500; font-size: 15px; }
     .art-author { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
     .art-desc { font-size: 13px; color: #444; border-top: 1px solid #f0f0f0; padding-top: 8px; }
 
-    /* Центральная стена (Куприянов) */
     .focus-artwork {
       background: #fafafa;
       padding: 80px 40px;
@@ -294,7 +276,7 @@
     }
     .focus-artwork h4 { font-size: 24px; font-weight: 400; margin-bottom: 6px; }
 
-    /* --- 04 МЕДИА (ВИДЕО + ЗВУК) --- */
+    /* --- 04 МЕДИА --- */
     .media-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -311,12 +293,8 @@
       background: #000;
       margin-bottom: 20px;
     }
-    .audio-player-box audio {
-      width: 100%;
-      margin: 12px 0 0;
-    }
+    .audio-player-box audio { width: 100%; margin: 12px 0 0; }
 
-    /* FOOTER */
     footer {
       padding: 80px 40px;
       font-size: 13px;
@@ -344,7 +322,6 @@
 </head>
 <body>
 
-  <!-- ВЕРХНЯЯ СТРОГАЯ ПАНЕЛЬ -->
   <header>
     <div class="brand">Синара Арт · Выставочный проект</div>
     <nav>
@@ -353,25 +330,23 @@
       <a href="#works">Экспозиция</a>
       <a href="#media">Видео и Саунд</a>
     </nav>
-    <div class="sound-toggle" onclick="toggleAudio()">
+    <div class="sound-toggle" id="soundToggleBtn">
       <span class="indicator" id="soundIndicator"></span>
       <span id="soundLabel">Звук выставки: Выкл</span>
     </div>
   </header>
 
-  <!-- ФОНОВЫЙ АУДИОФАЙЛ -->
   <audio id="bgSound" loop preload="metadata">
     <source src="assets/media/soundtrack.m4a" type="audio/mp4">
   </audio>
 
   <div class="container">
 
-    <!-- 01 HERO -->
     <section class="hero" id="about">
       <span class="section-label">Кураторский проект</span>
       <h1>САКРАЛЬНЫЙ КОД</h1>
       <p class="subtitle">Библейский сюжет как культурный шифр и язык иносказания в советском и постсоветском искусстве</p>
-      
+
       <div class="hero-meta">
         <div><span>Куратор</span> Варвара Кармановская</div>
         <div><span>Собрание</span> Галерея «Синара Арт»</div>
@@ -379,7 +354,6 @@
       </div>
     </section>
 
-    <!-- КУРАТОРСКИЙ ТЕКСТ -->
     <section>
       <span class="section-label">01 / Концепция и оптика</span>
       <div class="curator-grid">
@@ -397,33 +371,26 @@
     <!-- 02 ВИРТУАЛЬНЫЙ 3D-ЗАЛ -->
     <section id="model">
       <span class="section-label">02 / Пространство · 3D-модель выставки</span>
-      <div class="model-wrapper">
-        <model-viewer
-          id="hallViewer"
-          src="assets/3d/exhibition-model.glb"
-          alt="3D-модель выставочного зала «Сакральный код»"
-          camera-controls
-          autoplay
-          animation-loop
-          shadow-intensity="0.8"
-          exposure="1.0"
-          interaction-prompt="auto"
-          touch-action="pan-y">
-        </model-viewer>
+      <div class="model-wrapper" id="modelWrapper">
+        <div class="model-badge" id="pickedBadge"></div>
+        <div id="hallCanvasHost"></div>
 
         <div class="model-controls">
-          <div class="model-control-group">
-            <button type="button" class="model-btn active" id="animPlayBtn" onclick="toggleModelAnimation()">Пауза</button>
-            <select id="animSelect" class="model-select" style="display: none;" onchange="selectAnimation(this.value)"></select>
+          <div class="model-control-group" id="camButtons">
+            <button type="button" class="model-btn active" data-cam="overview">Обзор зала</button>
+            <button type="button" class="model-btn" data-cam="leftWall">Левая стена</button>
+            <button type="button" class="model-btn" data-cam="center">Центр / Куприянов</button>
+            <button type="button" class="model-btn" data-cam="triptych">Триптих</button>
           </div>
           <div class="model-control-group">
-            <button type="button" class="model-btn" onclick="resetCamera()">Сбросить ракурс</button>
+            <button type="button" class="model-btn" id="screenVideoBtn">Видео на экране: Выкл</button>
+            <button type="button" class="model-btn" id="resetCamBtn">Сброс</button>
           </div>
         </div>
       </div>
       <div class="model-note">
-        <span>Интерактивная среда: ЛКМ — вращение, ПКМ — перемещение, колесико — приближение</span>
-        <span id="animStatus">Анимация: загрузка модели...</span>
+        <span>ЛКМ — вращение · ПКМ / Shift+ЛКМ — перемещение · Колёсико — масштаб · Клик по объекту — инфо</span>
+        <span id="modelStatus">Загрузка 3D-зала...</span>
       </div>
     </section>
 
@@ -431,7 +398,6 @@
     <section id="works">
       <span class="section-label">03 / Экспозиция · Три смысловых регистра</span>
 
-      <!-- РЕГИСТР 1 -->
       <div class="register-header">
         <h3>Первый регистр · Левая стена</h3>
         <p>Кризис и политическая метафора: от тихой уязвимости к сатире и распаду канона</p>
@@ -481,7 +447,6 @@
         </div>
       </div>
 
-      <!-- ВТОРОЙ РЕГИСТР: КУПРИЯНОВ (ЦЕНТРАЛЬНАЯ РАБОТА) -->
       <div class="register-header" style="margin-top: 100px;">
         <h3>Второй регистр · Противоположная стена</h3>
         <p>Возвращение дистанции, масштаба и созерцательной тишины</p>
@@ -490,7 +455,7 @@
       <div class="focus-artwork">
         <span class="section-label">Центральная визуальная точка зала</span>
         <div class="focus-img-wrap">
-          <img src="assets/img/kupriyanov.png" alt="Не отвержи мене от лица Твоего" onerror="this.parentElement.innerHTML='<div style='padding:120px 20px;color:#767676;'>[ Фотография крупного формата: Владимир Куприянов ]</div>'">
+          <img src="assets/img/kupriyanov.png" alt="Не отвержи мене от лица Твоего" onerror="this.parentElement.innerHTML='<div style=&quot;padding:120px 20px;color:#767676;&quot;>[ Фотография крупного формата: Владимир Куприянов ]</div>'">
         </div>
         <h4>«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»</h4>
         <div class="art-author">Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма</div>
@@ -499,7 +464,6 @@
         </p>
       </div>
 
-      <!-- ТОЧКА СБОРКИ / АЛТАРНЫЙ ТРИПТИХ -->
       <div class="register-header" style="margin-top: 100px;">
         <h3>Точка сборки · Финальный алтарный триптих</h3>
         <p>Ответственность художника: от попытки «умыть руки» к телесной аскезе</p>
@@ -533,14 +497,13 @@
     <section id="media">
       <span class="section-label">04 / Медиакомпоненты</span>
       <div class="media-grid">
-        <!-- Архивный видеокомментарий -->
         <div class="video-frame">
           <h4 style="font-size: 18px; margin-bottom: 6px;">Архивный видеокомментарий (1928–1930)</h4>
           <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">
             «Страсти Жанны д’Арк» (К. Т. Дрейер) & «Земля» (А. Довженко)
           </p>
           <div class="video-box">
-            <video width="100%" height="100%" controls preload="metadata" style="background:#000;">
+            <video id="archiveVideo" width="100%" height="100%" controls preload="metadata" loop playsinline style="background:#000;">
               <source src="assets/media/video-montage.mp4" type="video/mp4">
             </video>
           </div>
@@ -549,7 +512,6 @@
           </p>
         </div>
 
-        <!-- Саунд-дизайн -->
         <div class="audio-player-box">
           <h4 style="font-size: 18px; margin-bottom: 6px;">Авторский саунд-дизайн</h4>
           <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">
@@ -570,7 +532,6 @@
 
   </div>
 
-  <!-- ФУТЕР -->
   <footer>
     <div class="container footer-grid">
       <div>
@@ -592,100 +553,300 @@
     </div>
   </footer>
 
-  <!-- СКРИПТ УПРАВЛЕНИЯ ЗВУКОМ И 3D-АНИМАЦИЕЙ -->
-  <script>
-    // --- УПРАВЛЕНИЕ АУДИО ---
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // --- АУДИО ---
     const bgAudio = document.getElementById('bgSound');
     const playerAudio = document.getElementById('playerSound');
     const indicator = document.getElementById('soundIndicator');
     const label = document.getElementById('soundLabel');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
     let isPlaying = false;
 
-    function toggleAudio() {
-      if (isPlaying) {
-        bgAudio.pause();
-        indicator.classList.remove('active');
-        label.innerText = 'Звук выставки: Выкл';
-        isPlaying = false;
-      } else {
-        if (!playerAudio.paused) playerAudio.pause();
-        bgAudio.play().then(() => {
-          indicator.classList.add('active');
-          label.innerText = 'Звук выставки: Вкл';
-          isPlaying = true;
-        }).catch(e => {
-          console.log('Playback error:', e);
-        });
-      }
+    function setBgUi(active) {
+      isPlaying = active;
+      indicator.classList.toggle('active', active);
+      label.innerText = active ? 'Звук выставки: Вкл' : 'Звук выставки: Выкл';
     }
 
-    // Синхронизация: если запустили плеер в секции Медиа — выключаем фоновый звук
+    soundToggleBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        bgAudio.pause();
+        setBgUi(false);
+      } else {
+        if (!playerAudio.paused) playerAudio.pause();
+        bgAudio.play().then(() => setBgUi(true)).catch(e => console.log('Playback error:', e));
+      }
+    });
+
     playerAudio.addEventListener('play', () => {
       if (!bgAudio.paused) {
         bgAudio.pause();
-        indicator.classList.remove('active');
-        label.innerText = 'Звук выставки: Выкл';
-        isPlaying = false;
+        setBgUi(false);
       }
     });
 
-    // --- УПРАВЛЕНИЕ 3D-МОДЕЛЬЮ И АНИМАЦИЕЙ ---
-    const viewer = document.getElementById('hallViewer');
-    const animPlayBtn = document.getElementById('animPlayBtn');
-    const animSelect = document.getElementById('animSelect');
-    const animStatus = document.getElementById('animStatus');
+    // --- THREE.JS 3D-ЗАЛ ---
+    const host = document.getElementById('hallCanvasHost');
+    const statusEl = document.getElementById('modelStatus');
+    const pickedBadge = document.getElementById('pickedBadge');
+    const screenVideoBtn = document.getElementById('screenVideoBtn');
+    const archiveVideo = document.getElementById('archiveVideo');
 
-    viewer.addEventListener('load', () => {
-      const animations = viewer.availableAnimations;
-      if (animations && animations.length > 0) {
-        viewer.animationName = animations[0];
-        viewer.play();
-        animPlayBtn.innerText = 'Пауза';
-        animPlayBtn.classList.add('active');
-        animStatus.innerText = `Анимация: воспроизведение (${animations.length} трек.)`;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x16181c);
 
-        if (animations.length > 1) {
-          animSelect.style.display = 'inline-block';
-          animSelect.innerHTML = animations.map(name => 
-            `<option value="${name}">${name}</option>`
-          ).join('');
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
+      0.1,
+      200
+    );
+    camera.position.set(6.75, 2.1, 4.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.45;
+
+    // Свет: мягкая база + подсветка зала поверх встроенных спотов GLB
+    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+    const hemiLight = new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, 0.65);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.85);
+    dirLight.position.set(8, 9, 6);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxDistance = 30;
+    controls.target.set(6.75, 1.5, -3.5);
+
+    const presets = {
+      overview: { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
+      leftWall: { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
+      center:   { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
+      triptych: { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
+    };
+
+    let animGoal = null;
+    function flyToPreset(key) {
+      const p = presets[key];
+      if (!p) return;
+      animGoal = {
+        pos: new THREE.Vector3(...p.pos),
+        target: new THREE.Vector3(...p.target)
+      };
+      document.querySelectorAll('#camButtons .model-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cam === key);
+      });
+    }
+
+    document.getElementById('camButtons').addEventListener('click', (e) => {
+      const key = e.target.dataset.cam;
+      if (key) flyToPreset(key);
+    });
+
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+      flyToPreset('overview');
+    });
+
+    // Видеотекстура для медиаэкрана в 3D-зале
+    let mediaScreenObj = null;
+    let videoTexture = null;
+    let screenVideoEnabled = false;
+
+    const screenVideoEl = document.createElement('video');
+    screenVideoEl.src = 'assets/media/video-montage.mp4';
+    screenVideoEl.loop = true;
+    screenVideoEl.muted = true;
+    screenVideoEl.playsInline = true;
+    screenVideoEl.crossOrigin = 'anonymous';
+
+    screenVideoBtn.addEventListener('click', async () => {
+      if (!mediaScreenObj) {
+        statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «04 / Медиакомпоненты»';
+        return;
+      }
+      if (!screenVideoEnabled) {
+        try {
+          if (!videoTexture) {
+            videoTexture = new THREE.VideoTexture(screenVideoEl);
+            videoTexture.colorSpace = THREE.SRGBColorSpace;
+          }
+          await screenVideoEl.play();
+          mediaScreenObj.traverse(child => {
+            if (child.isMesh && child.material) {
+              child.material = child.material.clone();
+              child.material.map = videoTexture;
+              child.material.emissiveMap = videoTexture;
+              child.material.emissive = new THREE.Color(0xffffff);
+              child.material.emissiveIntensity = 0.65;
+              child.material.needsUpdate = true;
+            }
+          });
+          screenVideoEnabled = true;
+          screenVideoBtn.classList.add('active');
+          screenVideoBtn.innerText = 'Видео на экране: Вкл';
+        } catch (err) {
+          console.error(err);
+          statusEl.innerText = 'Не удалось запустить видео на экране';
         }
       } else {
-        animPlayBtn.style.display = 'none';
-        animStatus.innerText = 'Режим осмотра: статическая 3D-сцена';
+        screenVideoEl.pause();
+        screenVideoEnabled = false;
+        screenVideoBtn.classList.remove('active');
+        screenVideoBtn.innerText = 'Видео на экране: Выкл';
       }
     });
 
-    viewer.addEventListener('error', () => {
-      animStatus.innerText = 'Файл 3D-модели не найден (проверьте путь assets/3d/zal5-3d-model-2026-12-05_20-16.glb)';
+    // Загрузка GLB (сперва по пути из вашего кода, при 404 — резервный корень)
+    const loader = new GLTFLoader();
+    const modelCandidates = [
+      new URL('./assets/3d/exhibition-model.glb', import.meta.url).href,
+      new URL('./exhibition-model.glb', import.meta.url).href
+    ];
+
+    let modelRoot = null;
+
+    function tryLoadModel(index) {
+      if (index >= modelCandidates.length) {
+        statusEl.innerText = 'Ошибка загрузки GLB: проверьте путь assets/3d/exhibition-model.glb';
+        return;
+      }
+      loader.load(
+        modelCandidates[index],
+        (gltf) => {
+          modelRoot = gltf.scene;
+          modelRoot.traverse(obj => {
+            if (obj.isMesh) {
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+            }
+            if (obj.userData && obj.userData.isMediaScreen) {
+              mediaScreenObj = obj;
+            }
+          });
+          scene.add(modelRoot);
+
+          const box = new THREE.Box3().setFromObject(modelRoot);
+          if (!box.isEmpty()) {
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            controls.target.copy(center);
+            presets.overview.target = [center.x, center.y, center.z];
+            presets.overview.pos = [
+              center.x,
+              center.y + Math.max(0.8, size.y * 0.25),
+              center.z + Math.max(3.5, size.z * 0.65)
+            ];
+            camera.position.set(...presets.overview.pos);
+            controls.update();
+          }
+          statusEl.innerText = mediaScreenObj
+            ? '3D-зал загружен · Найден медиаэкран'
+            : '3D-зал загружен · Текстуры и свет активны';
+        },
+        (xhr) => {
+          if (xhr.total > 0) {
+            statusEl.innerText = `Загрузка 3D-зала: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+          }
+        },
+        () => tryLoadModel(index + 1)
+      );
+    }
+
+    tryLoadModel(0);
+
+    // Клик по объектам в сцене
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      animGoal = null;
     });
 
-    function toggleModelAnimation() {
-      if (viewer.paused) {
-        viewer.play();
-        animPlayBtn.innerText = 'Пауза';
-        animPlayBtn.classList.add('active');
-        animStatus.innerText = 'Анимация: воспроизведение';
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!modelRoot) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 5) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(modelRoot, true);
+      if (!hits.length) {
+        pickedBadge.style.display = 'none';
+        return;
+      }
+
+      let cur = hits[0].object;
+      let info = null;
+      while (cur) {
+        if (cur.userData && (cur.userData.paintingId || cur.userData.isMediaScreen || cur.userData.wallId)) {
+          info = cur.userData;
+          break;
+        }
+        cur = cur.parent;
+      }
+
+      if (info) {
+        const title = info.title || info.paintingId || (info.isMediaScreen ? 'Медиаэкран' : info.wallId);
+        pickedBadge.innerHTML = `<strong>${title}</strong>${info.wallId ? `<br><span style="opacity:.75">${info.wallId}</span>` : ''}`;
+        pickedBadge.style.display = 'block';
       } else {
-        viewer.pause();
-        animPlayBtn.innerText = 'Воспроизвести';
-        animPlayBtn.classList.remove('active');
-        animStatus.innerText = 'Анимация: пауза';
+        pickedBadge.style.display = 'none';
       }
-    }
+    });
 
-    function selectAnimation(name) {
-      viewer.animationName = name;
-      viewer.play();
-      animPlayBtn.innerText = 'Пауза';
-      animPlayBtn.classList.add('active');
-    }
+    window.addEventListener('resize', () => {
+      if (!host.clientWidth || !host.clientHeight) return;
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    });
 
-    function resetCamera() {
-      viewer.cameraOrbit = 'auto auto auto';
-      viewer.cameraTarget = 'auto auto auto';
-      viewer.fieldOfView = 'auto';
-    }
+    renderer.setAnimationLoop(() => {
+      if (animGoal) {
+        camera.position.lerp(animGoal.pos, 0.08);
+        controls.target.lerp(animGoal.target, 0.08);
+        if (camera.position.distanceTo(animGoal.pos) < 0.02 && controls.target.distanceTo(animGoal.target) < 0.02) {
+          animGoal = null;
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    });
   </script>
 </body>
 </html>
