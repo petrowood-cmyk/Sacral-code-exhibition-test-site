@@ -211,7 +211,7 @@
       height: 75vh;
       min-height: 520px;
       border: 1px solid var(--border);
-      background: #16181c;
+      background: #0d0e11;
       position: relative;
       overflow: hidden;
     }
@@ -1022,13 +1022,11 @@
     const [
       THREE,
       { GLTFLoader },
-      { OrbitControls },
-      { RoomEnvironment }
+      { OrbitControls }
     ] = await Promise.all([
       import('three'),
       import('three/addons/loaders/GLTFLoader.js'),
-      import('three/addons/controls/OrbitControls.js'),
-      import('three/addons/environments/RoomEnvironment.js')
+      import('three/addons/controls/OrbitControls.js')
     ]);
 
     const mobile = isMobileDevice();
@@ -1036,15 +1034,14 @@
     const screenVideoBtn = document.getElementById('screenVideoBtn');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x16181c);
+    scene.background = new THREE.Color(0x0d0e11);
 
     const camera = new THREE.PerspectiveCamera(
-      48,
+      52,
       Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
       0.1,
       200
     );
-    camera.position.set(6.75, 2.1, 4.2);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !mobile,
@@ -1054,45 +1051,36 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = !mobile;
     if (!mobile) {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xffffff, mobile ? 0.65 : 0.4));
-    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, mobile ? 0.85 : 0.65));
-
-    const dirLight = new THREE.DirectionalLight(0xfff4e0, mobile ? 0.95 : 0.85);
-    dirLight.position.set(8, 9, 6);
-    if (!mobile) {
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.set(1024, 1024);
-    }
-    scene.add(dirLight);
-
-    if (!mobile) {
-      requestAnimationFrame(() => {
-        const pmrem = new THREE.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-        scene.environmentIntensity = 0.45;
-      });
-    }
+    // Основное освещение выключено: оставляем только слабую заполняющую подсветку (0.08),
+    // чтобы главный свет давали встроенные в GLB софиты (SpotLight) над картинами.
+    const ambientFill = new THREE.AmbientLight(0xffffff, 0.08);
+    scene.add(ambientFill);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.maxDistance = 30;
-    controls.target.set(6.75, 1.5, -3.5);
+    controls.maxDistance = 18;
+    controls.minDistance = 1.0;
 
+    // Пресеты ракурсов внутри зала
     const presets = {
-      overview:     { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
-      leftWall:     { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
-      oppositeWall: { pos: [9.0, 1.6, -2.5], target: [12.0, 1.6, -2.5] },
-      center:       { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
-      triptych:     { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
+      overview:     { pos: [8.6, 1.65, -0.7],  target: [5.2, 1.55, -4.8] },
+      leftWall:     { pos: [3.6, 1.6, -2.5],   target: [0.2, 1.55, -2.5] },
+      oppositeWall: { pos: [9.5, 1.6, -4.5],   target: [12.1, 1.6, -5.5] },
+      center:       { pos: [6.75, 1.6, -2.2],  target: [6.75, 1.55, -6.4] },
+      triptych:     { pos: [11.3, 1.6, -4.2],  target: [11.3, 1.55, -2.05] }
     };
+
+    camera.position.set(...presets.overview.pos);
+    controls.target.set(...presets.overview.target);
+    controls.update();
 
     let animGoal = null;
 
@@ -1228,6 +1216,17 @@
               obj.castShadow = true;
               obj.receiveShadow = true;
             }
+
+            // Выключаем встроенные в GLB общие направленные светильники, оставляя SpotLight софиты
+            if (obj.isLight) {
+              if (obj.isDirectionalLight) {
+                obj.intensity = 0;
+                obj.visible = false;
+              } else if (obj.isSpotLight) {
+                obj.intensity = 25;
+              }
+            }
+
             if (obj.userData) {
               if (obj.userData.isMediaScreen) mediaScreenObj = obj;
               if (obj.userData.paintingId) {
@@ -1247,20 +1246,10 @@
 
           scene.add(modelRoot);
 
-          const box = new THREE.Box3().setFromObject(modelRoot);
-          if (!box.isEmpty()) {
-            const center = box.getCenter(new THREE.Vector3());
-            const size = box.getSize(new THREE.Vector3());
-            controls.target.copy(center);
-            presets.overview.target = [center.x, center.y, center.z];
-            presets.overview.pos = [
-              center.x,
-              center.y + Math.max(0.8, size.y * 0.25),
-              center.z + Math.max(3.5, size.z * 0.65)
-            ];
-            camera.position.set(...presets.overview.pos);
-            controls.update();
-          }
+          // Фиксируем стартовую точку внутри зала (без автоотдаления по Box3)
+          camera.position.set(...presets.overview.pos);
+          controls.target.set(...presets.overview.target);
+          controls.update();
 
           if (pendingCameraPreset) {
             flyToPreset(pendingCameraPreset);
