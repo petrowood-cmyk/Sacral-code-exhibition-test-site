@@ -211,7 +211,7 @@
       height: 75vh;
       min-height: 520px;
       border: 1px solid var(--border);
-      background: #0d0e11;
+      background: #14161a;
       position: relative;
       overflow: hidden;
     }
@@ -1034,7 +1034,7 @@
     const screenVideoBtn = document.getElementById('screenVideoBtn');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d0e11);
+    scene.background = new THREE.Color(0x14161a);
 
     const camera = new THREE.PerspectiveCamera(
       52,
@@ -1051,17 +1051,20 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = !mobile;
     if (!mobile) {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     }
     host.appendChild(renderer.domElement);
 
-    // Основное освещение выключено: оставляем только слабую заполняющую подсветку (0.08),
-    // чтобы главный свет давали встроенные в GLB софиты (SpotLight) над картинами.
-    const ambientFill = new THREE.AmbientLight(0xffffff, 0.08);
+    // Мягкая музейная подсветка: софиты над картинами остаются главными источниками света,
+    // но зал не проваливается в глухую черноту.
+    const ambientFill = new THREE.AmbientLight(0xffffff, 0.28);
     scene.add(ambientFill);
+
+    const hemiFill = new THREE.HemisphereLight(0xfff7ea, 0x2a2d34, 0.22);
+    scene.add(hemiFill);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -1217,13 +1220,13 @@
               obj.receiveShadow = true;
             }
 
-            // Выключаем встроенные в GLB общие направленные светильники, оставляя SpotLight софиты
+            // Выключаем встроенные общие DirectionalLight из GLB, а софиты SpotLight оставляем светлее
             if (obj.isLight) {
               if (obj.isDirectionalLight) {
                 obj.intensity = 0;
                 obj.visible = false;
               } else if (obj.isSpotLight) {
-                obj.intensity = 25;
+                obj.intensity = 42;
               }
             }
 
