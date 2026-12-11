@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>САКРАЛЬНЫЙ КОД · Синара Арт</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111111;
+      --muted: #767676;
+      --border: #e2e2e2;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* --- НАВИГАЦИЯ В СТИЛЕ МУЗЕЯ --- */
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .brand { font-weight: 500; text-transform: uppercase; }
+    nav { display: flex; gap: 32px; }
+    nav a:hover { color: var(--muted); }
+    
+    .sound-toggle {
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .sound-toggle:hover { border-color: var(--text); }
+    .indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+    .indicator.active { background: #00bb34; }
+
+    /* --- СЕТКА И БЛОКИ --- */
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+    
+    section {
+      padding: 100px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 40px;
+      display: block;
+    }
+
+    /* --- 01 HERO --- */
+    .hero {
+      padding-top: 120px;
+      padding-bottom: 90px;
+    }
+    .hero h1 {
+      font-size: clamp(48px, 6vw, 84px);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 30px;
+      max-width: 1100px;
+    }
+    .hero .subtitle {
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 800px;
+      margin-bottom: 50px;
+      line-height: 1.4;
+    }
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      font-size: 13px;
+    }
+    .hero-meta span { color: var(--muted); display: block; margin-bottom: 4px; }
+
+    /* --- КУРАТОРСКИЙ ТЕКСТ --- */
+    .curator-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 60px;
+    }
+    .quote-box {
+      font-size: 26px;
+      line-height: 1.35;
+      font-weight: 300;
+      letter-spacing: -0.01em;
+      position: sticky;
+      top: 100px;
+    }
+    .text-columns {
+      column-count: 2;
+      column-gap: 50px;
+      font-size: 15px;
+      color: #222;
+    }
+    .text-columns p { margin-bottom: 24px; text-align: justify; }
+
+    /* --- 02 3D МОДЕЛЬ ЗАЛА --- */
+    .model-wrapper {
+      width: 100%;
+      height: 75vh;
+      min-height: 500px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      position: relative;
+      overflow: hidden;
+    }
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      background-color: #f6f6f6;
+      --poster-color: #f6f6f6;
+    }
+    .model-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .model-control-group {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 40px;
+    }
+    .model-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .model-btn:hover {
+      background: #efefef;
+    }
+    .model-btn.active {
+      background: var(--text);
+      color: #fff;
+    }
+    .model-select {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .model-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* --- 03 КАТАЛОГ РАБОТ ПО РЕГИСТРАМ --- */
+    .register-header {
+      margin-bottom: 50px;
+    }
+    .register-header h3 {
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    .register-header p {
+      color: var(--muted);
+      font-size: 16px;
+      margin-top: 6px;
+    }
+
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-bottom: 80px;
+    }
+    .art-card {
+      display: flex;
+      flex-direction: column;
+    }
+    .art-img-box {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: #f4f4f4;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+      overflow: hidden;
+      padding: 12px;
+      text-align: center;
+    }
+    .art-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .art-img-box:has(img) {
+      padding: 0;
+    }
+    .art-card:hover .art-img-box img {
+      transform: scale(1.02);
+    }
+    .art-title { font-weight: 500; font-size: 15px; }
+    .art-author { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+    .art-desc { font-size: 13px; color: #444; border-top: 1px solid #f0f0f0; padding-top: 8px; }
+
+    /* Центральная стена (Куприянов) */
+    .focus-artwork {
+      background: #fafafa;
+      padding: 80px 40px;
+      border: 1px solid var(--border);
+      margin: 40px 0 80px;
+      text-align: center;
+    }
+    .focus-artwork .focus-img-wrap {
+      max-width: 960px;
+      margin: 0 auto 32px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .focus-artwork .focus-img-wrap img {
+      width: 100%;
+      max-height: 540px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .focus-artwork h4 { font-size: 24px; font-weight: 400; margin-bottom: 6px; }
+
+    /* --- 04 МЕДИА (ВИДЕО + ЗВУК) --- */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+    }
+    .video-frame, .audio-player-box {
+      border: 1px solid var(--border);
+      padding: 30px;
+      background: #fafafa;
+    }
+    .video-box {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      margin-bottom: 20px;
+    }
+    .audio-player-box audio {
+      width: 100%;
+      margin: 12px 0 0;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 80px 40px;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 30px;
+    }
+
+    @media (max-width: 900px) {
+      header { padding: 14px 20px; }
+      nav { display: none; }
+      .container { padding: 0 20px; }
+      .curator-grid, .art-grid, .media-grid, .hero-meta, .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .text-columns { column-count: 1; }
+      .quote-box { position: static; margin-bottom: 30px; }
+      .focus-artwork { padding: 40px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ВЕРХНЯЯ СТРОГАЯ ПАНЕЛЬ -->
+  <header>
+    <div class="brand">Синара Арт · Выставочный проект</div>
+    <nav>
+      <a href="#about">Концепция</a>
+      <a href="#model">3D-Зал</a>
+      <a href="#works">Экспозиция</a>
+      <a href="#media">Видео и Саунд</a>
+    </nav>
+    <div class="sound-toggle" onclick="toggleAudio()">
+      <span class="indicator" id="soundIndicator"></span>
+      <span id="soundLabel">Звук выставки: Выкл</span>
+    </div>
+  </header>
+
+  <!-- ФОНОВЫЙ АУДИОФАЙЛ -->
+  <audio id="bgSound" loop preload="metadata">
+    <source src="assets/media/soundtrack.m4a" type="audio/mp4">
+  </audio>
+
+  <div class="container">
+
+    <!-- 01 HERO -->
+    <section class="hero" id="about">
+      <span class="section-label">Кураторский проект</span>
+      <h1>САКРАЛЬНЫЙ КОД</h1>
+      <p class="subtitle">Библейский сюжет как культурный шифр и язык иносказания в советском и постсоветском искусстве</p>
+      
+      <div class="hero-meta">
+        <div><span>Куратор</span> Варвара Кармановская</div>
+        <div><span>Собрание</span> Галерея «Синара Арт»</div>
+        <div><span>Формат</span> Живопись, фотография, архивное кино, саунд-дизайн</div>
+      </div>
+    </section>
+
+    <!-- КУРАТОРСКИЙ ТЕКСТ -->
+    <section>
+      <span class="section-label">01 / Концепция и оптика</span>
+      <div class="curator-grid">
+        <div class="quote-box">
+          «Когда прямое высказывание заблокировано или обесценено, сакральная форма возвращает художнику право на голос, дистанцию и личный выбор».
+        </div>
+        <div class="text-columns">
+          <p>В советском и постсоветском искусстве библейский сюжет редко становится прямой религиозной иллюстрацией. Художники уральского андеграунда 1970-х, московские концептуалисты и авторы новейшего времени используют священный канон как культурный шифр — язык иносказания, к которому обращаются там, где прямой политический или публицистический комментарий оказывается невозможен или просто не работает.</p>
+          <p>Экспозиция строится без хронологической линейки и без взгляда «сверху» — с позиции догмы. Зрителю предлагается другая оптика, «снизу вверх»: увидеть, как в периоды исторических сломов сакральный образ меняет свой пластический язык и помогает говорить о власти, коллективной слепоте, вине и границах личного высказывания.</p>
+          <p>В одном пространстве соседствуют разные поколения, школы и техники: живопись, крупноформатная фотография и архивный киномонтаж. Приглушённый свет и специально созданный саунд-дизайн задают экспозиции замедленный ритм созерцания.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 ВИРТУАЛЬНЫЙ 3D-ЗАЛ -->
+    <section id="model">
+      <span class="section-label">02 / Пространство · 3D-модель выставки</span>
+      <div class="model-wrapper">
+        <model-viewer
+          id="hallViewer"
+          src="assets/3d/zal5-3d-model-2026-12-05_20-16.glb"
+          alt="3D-модель выставочного зала «Сакральный код»"
+          camera-controls
+          autoplay
+          animation-loop
+          shadow-intensity="0.8"
+          exposure="1.0"
+          interaction-prompt="auto"
+          touch-action="pan-y">
+        </model-viewer>
+
+        <div class="model-controls">
+          <div class="model-control-group">
+            <button type="button" class="model-btn active" id="animPlayBtn" onclick="toggleModelAnimation()">Пауза</button>
+            <select id="animSelect" class="model-select" style="display: none;" onchange="selectAnimation(this.value)"></select>
+          </div>
+          <div class="model-control-group">
+            <button type="button" class="model-btn" onclick="resetCamera()">Сбросить ракурс</button>
+          </div>
+        </div>
+      </div>
+      <div class="model-note">
+        <span>Интерактивная среда: ЛКМ — вращение, ПКМ — перемещение, колесико — приближение</span>
+        <span id="animStatus">Анимация: загрузка модели...</span>
+      </div>
+    </section>
+
+    <!-- 03 РЕГИСТРЫ И КАРТИНЫ -->
+    <section id="works">
+      <span class="section-label">03 / Экспозиция · Три смысловых регистра</span>
+
+      <!-- РЕГИСТР 1 -->
+      <div class="register-header">
+        <h3>Первый регистр · Левая стена</h3>
+        <p>Кризис и политическая метафора: от тихой уязвимости к сатире и распаду канона</p>
+      </div>
+
+      <div class="art-grid">
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/svinkin.png" alt="Снятие с креста" onerror="this.parentElement.innerText='[Фото: Снятие с креста]'"></div>
+          <div class="art-title">«Снятие с креста»</div>
+          <div class="art-author">А. А. Алексеев-Свинкин · 2002</div>
+          <div class="art-desc">Тихая эмпатия вместо церковного или имперского пафоса.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/sazhaev.png" alt="Заговор чёрных бутылок" onerror="this.parentElement.innerText='[Фото: Заговор чёрных бутылок]'"></div>
+          <div class="art-title">«Заговор чёрных бутылок»</div>
+          <div class="art-author">М. П. Сажаев · 1995</div>
+          <div class="art-desc">Гротескная метафора кулуарного сговора и слепоты.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/vishnya1.png" alt="Трон Люцифера" onerror="this.parentElement.innerText='[Фото: Трон Люцифера]'"></div>
+          <div class="art-title">«Трон Люцифера»</div>
+          <div class="art-author">И. Б. Вишня · 2012</div>
+          <div class="art-desc">Расщеплённый образ земной и темной власти.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/stepanov.png" alt="Пир Валтасара" onerror="this.parentElement.innerText='[Фото: Пир Валтасара]'"></div>
+          <div class="art-title">«Пир Валтасара»</div>
+          <div class="art-author">В. А. Степанов · 1994</div>
+          <div class="art-desc">Опьянение безнаказанностью и слепота власти накануне краха.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/brusilovsky.png" alt="Изгнание из Рая" onerror="this.parentElement.innerText='[Фото: Изгнание из Рая]'"></div>
+          <div class="art-title">«Изгнание из Рая»</div>
+          <div class="art-author">М. Ш. Брусиловский · 2001</div>
+          <div class="art-desc">Центральный сдвиг регистра: горькая ирония вместо священного ужаса.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/vishnya2.png" alt="Высказывание N3" onerror="this.parentElement.innerText='[Фото: Чип Малевича]'"></div>
+          <div class="art-title">«Высказывание N3. Чип Малевича. Либ.Рев.»</div>
+          <div class="art-author">И. Б. Вишня · 2007</div>
+          <div class="art-desc">Предельный разрыв: конфликт религиозного канона и жесткой публицистики.</div>
+        </div>
+      </div>
+
+      <!-- ВТОРОЙ РЕГИСТР: КУПРИЯНОВ (ЦЕНТРАЛЬНАЯ РАБОТА) -->
+      <div class="register-header" style="margin-top: 100px;">
+        <h3>Второй регистр · Противоположная стена</h3>
+        <p>Возвращение дистанции, масштаба и созерцательной тишины</p>
+      </div>
+
+      <div class="focus-artwork">
+        <span class="section-label">Центральная визуальная точка зала</span>
+        <div class="focus-img-wrap">
+          <img src="assets/img/kupriyanov.png" alt="Не отвержи мене от лица Твоего" onerror="this.parentElement.innerHTML='<div style='padding:120px 20px;color:#767676;'>[ Фотография крупного формата: Владимир Куприянов ]</div>'">
+        </div>
+        <h4>«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»</h4>
+        <div class="art-author">Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма</div>
+        <p style="max-width: 650px; margin: 16px auto 0; font-size: 14px; color: #555;">
+          Чистые свободные поля стены вокруг работы создают физическую паузу. Пространство возвращает зрителю дистанцию после гротеска и сгущения первого регистра.
+        </p>
+      </div>
+
+      <!-- ТОЧКА СБОРКИ / АЛТАРНЫЙ ТРИПТИХ -->
+      <div class="register-header" style="margin-top: 100px;">
+        <h3>Точка сборки · Финальный алтарный триптих</h3>
+        <p>Ответственность художника: от попытки «умыть руки» к телесной аскезе</p>
+      </div>
+
+      <div class="art-grid" style="margin-bottom: 0;">
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/metelev1.jpg" alt="Вид с террасы Понтия Пилата" onerror="this.parentElement.innerText='[Левое крыло: Метелев 1970-е]'"></div>
+          <div class="art-title">«Вид с террасы Понтия Пилата»</div>
+          <div class="art-author">Г. С. Метелев · 1972–1973</div>
+          <div class="art-desc">Попытка уйти от исторического выбора и дистанцироваться.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/albert.png" alt="Эту работу художник написал собственной кровью" onerror="this.parentElement.innerText='[Центр: Юрий Альберт 2004]'"></div>
+          <div class="art-title">«Эту работу художник написал собственной кровью»</div>
+          <div class="art-author">Ю. Ф. Альберт · 2004 (Концептуализм)</div>
+          <div class="art-desc">Отказ от метафоры. Буквальный биологический след автора вместо риторики.</div>
+        </div>
+
+        <div class="art-card">
+          <div class="art-img-box"><img src="assets/img/metelev2.jpg" alt="Чтобы руки были чистыми" onerror="this.parentElement.innerText='[Правое крыло: Г. С. Метелев «Чтобы руки были чистыми», 1991–1993]'"></div>
+          <div class="art-title">«Чтобы руки были чистыми»</div>
+          <div class="art-author">Г. С. Метелев · 1991–1993</div>
+          <div class="art-desc">Монохромная аскеза как итог тридцатилетней эволюции мастера.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 ВИДЕО И ЗВУК -->
+    <section id="media">
+      <span class="section-label">04 / Медиакомпоненты</span>
+      <div class="media-grid">
+        <!-- Архивный видеокомментарий -->
+        <div class="video-frame">
+          <h4 style="font-size: 18px; margin-bottom: 6px;">Архивный видеокомментарий (1928–1930)</h4>
+          <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">
+            «Страсти Жанны д’Арк» (К. Т. Дрейер) & «Земля» (А. Довженко)
+          </p>
+          <div class="video-box">
+            <video width="100%" height="100%" controls preload="metadata" style="background:#000;">
+              <source src="assets/media/video-montage.mp4" type="video/mp4">
+            </video>
+          </div>
+          <p style="font-size: 13px; color: #444;">
+            Монтаж фиксирует момент 1920-х годов: кино переносит сакральный жест из церковного пространства в крупный план человеческого лица, открывая оптику личной ответственности.
+          </p>
+        </div>
+
+        <!-- Саунд-дизайн -->
+        <div class="audio-player-box">
+          <h4 style="font-size: 18px; margin-bottom: 6px;">Авторский саунд-дизайн</h4>
+          <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">
+            Акустическая партитура выставочного пространства
+          </p>
+          <div style="background: #fff; border: 1px solid var(--border); padding: 24px; text-align: center;">
+            <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Звуковая дорожка экспозиции</p>
+            <audio id="playerSound" controls preload="metadata" style="width: 100%;">
+              <source src="assets/media/soundtrack.m4a" type="audio/mp4">
+            </audio>
+          </div>
+          <p style="font-size: 13px; color: #444; margin-top: 20px;">
+            Специально написанный саунд-дизайн задает замедленный темп движения по залу, отделяя восприятие искусства от суеты внешнего мира.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ФУТЕР -->
+  <footer>
+    <div class="container footer-grid">
+      <div>
+        <strong style="color: var(--text);">САКРАЛЬНЫЙ КОД</strong><br>
+        Выставка из собрания фонда «Синара Арт»
+      </div>
+      <div>
+        <strong>Куратор</strong><br>
+        Варвара Кармановская
+      </div>
+      <div>
+        <strong>Экспозиция</strong><br>
+        10 музейных работ, видеоархив, пространственный 3D-зал
+      </div>
+      <div>
+        <strong>Институция</strong><br>
+        Галерея Синара Арт · Екатеринбург
+      </div>
+    </div>
+  </footer>
+
+  <!-- СКРИПТ УПРАВЛЕНИЯ ЗВУКОМ И 3D-АНИМАЦИЕЙ -->
+  <script>
+    // --- УПРАВЛЕНИЕ АУДИО ---
+    const bgAudio = document.getElementById('bgSound');
+    const playerAudio = document.getElementById('playerSound');
+    const indicator = document.getElementById('soundIndicator');
+    const label = document.getElementById('soundLabel');
+    let isPlaying = false;
+
+    function toggleAudio() {
+      if (isPlaying) {
+        bgAudio.pause();
+        indicator.classList.remove('active');
+        label.innerText = 'Звук выставки: Выкл';
+        isPlaying = false;
+      } else {
+        if (!playerAudio.paused) playerAudio.pause();
+        bgAudio.play().then(() => {
+          indicator.classList.add('active');
+          label.innerText = 'Звук выставки: Вкл';
+          isPlaying = true;
+        }).catch(e => {
+          console.log('Playback error:', e);
+        });
+      }
+    }
+
+    // Синхронизация: если запустили плеер в секции Медиа — выключаем фоновый звук
+    playerAudio.addEventListener('play', () => {
+      if (!bgAudio.paused) {
+        bgAudio.pause();
+        indicator.classList.remove('active');
+        label.innerText = 'Звук выставки: Выкл';
+        isPlaying = false;
+      }
+    });
+
+    // --- УПРАВЛЕНИЕ 3D-МОДЕЛЬЮ И АНИМАЦИЕЙ ---
+    const viewer = document.getElementById('hallViewer');
+    const animPlayBtn = document.getElementById('animPlayBtn');
+    const animSelect = document.getElementById('animSelect');
+    const animStatus = document.getElementById('animStatus');
+
+    viewer.addEventListener('load', () => {
+      const animations = viewer.availableAnimations;
+      if (animations && animations.length > 0) {
+        viewer.animationName = animations[0];
+        viewer.play();
+        animPlayBtn.innerText = 'Пауза';
+        animPlayBtn.classList.add('active');
+        animStatus.innerText = `Анимация: воспроизведение (${animations.length} трек.)`;
+
+        if (animations.length > 1) {
+          animSelect.style.display = 'inline-block';
+          animSelect.innerHTML = animations.map(name => 
+            `<option value="${name}">${name}</option>`
+          ).join('');
+        }
+      } else {
+        animPlayBtn.style.display = 'none';
+        animStatus.innerText = 'Режим осмотра: статическая 3D-сцена';
+      }
+    });
+
+    viewer.addEventListener('error', () => {
+      animStatus.innerText = 'Файл 3D-модели не найден (проверьте путь assets/3d/zal5-3d-model-2026-12-05_20-16.glb)';
+    });
+
+    function toggleModelAnimation() {
+      if (viewer.paused) {
+        viewer.play();
+        animPlayBtn.innerText = 'Пауза';
+        animPlayBtn.classList.add('active');
+        animStatus.innerText = 'Анимация: воспроизведение';
+      } else {
+        viewer.pause();
+        animPlayBtn.innerText = 'Воспроизвести';
+        animPlayBtn.classList.remove('active');
+        animStatus.innerText = 'Анимация: пауза';
+      }
+    }
+
+    function selectAnimation(name) {
+      viewer.animationName = name;
+      viewer.play();
+      animPlayBtn.innerText = 'Пауза';
+      animPlayBtn.classList.add('active');
+    }
+
+    function resetCamera() {
+      viewer.cameraOrbit = 'auto auto auto';
+      viewer.cameraTarget = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
+    }
+  </script>
+</body>
+</html>
