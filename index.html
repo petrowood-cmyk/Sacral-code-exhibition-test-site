@@ -110,14 +110,14 @@
     }
     .hero-meta {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       border-top: 1px solid var(--border);
       padding-top: 24px;
       font-size: 13px;
     }
     .hero-meta span { color: var(--muted); display: block; margin-bottom: 4px; }
 
-    /* --- КУРАТОРСКИЙ ТЕКСТ --- */
+    /* --- 01 КОНЦЕПЦИЯ И ОПТИКА --- */
     .curator-grid {
       display: grid;
       grid-template-columns: 1fr 2fr;
@@ -139,7 +139,73 @@
     }
     .text-columns p { margin-bottom: 24px; text-align: justify; }
 
-    /* --- 02 3D МОДЕЛЬ ЗАЛА (THREE.JS) --- */
+    .optics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+      border-top: 1px solid var(--border);
+      padding-top: 36px;
+    }
+    .optic-item h5 {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .optic-item p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* --- 02 ПОЛНЫЙ КУРАТОРСКИЙ ТЕКСТ --- */
+    .full-statement-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 70px;
+      align-items: start;
+    }
+    .statement-body {
+      font-size: 16px;
+      line-height: 1.75;
+      color: #222;
+    }
+    .statement-body p {
+      margin-bottom: 24px;
+      text-align: justify;
+    }
+    .statement-sidebar {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      padding: 32px;
+      font-size: 13px;
+      position: sticky;
+      top: 100px;
+    }
+    .statement-sidebar h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .statement-sidebar ul {
+      list-style: none;
+      margin-bottom: 24px;
+    }
+    .statement-sidebar li {
+      margin-bottom: 6px;
+      color: #222;
+    }
+    .statement-sidebar .credits-block {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      color: #444;
+      line-height: 1.6;
+    }
+
+    /* --- 03 3D МОДЕЛЬ ЗАЛА (THREE.JS) --- */
     .model-wrapper {
       width: 100%;
       height: 75vh;
@@ -240,7 +306,7 @@
       flex-wrap: wrap;
     }
 
-    /* --- 03 КАТАЛОГ РАБОТ ПО РЕГИСТРАМ --- */
+    /* --- 04 КАТАЛОГ РАБОТ ПО РЕГИСТРАМ --- */
     .register-header {
       margin-bottom: 50px;
     }
@@ -320,7 +386,7 @@
     }
     .focus-artwork h4 { font-size: 24px; font-weight: 400; margin-bottom: 6px; }
 
-    /* --- 04 МЕДИА (ВИДЕО + ЗВУК) --- */
+    /* --- 05 МЕДИА (ВИДЕО + ЗВУК) --- */
     .media-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -359,11 +425,11 @@
       header { padding: 14px 20px; }
       nav { display: none; }
       .container { padding: 0 20px; }
-      .curator-grid, .art-grid, .media-grid, .hero-meta, .footer-grid {
+      .curator-grid, .art-grid, .media-grid, .hero-meta, .footer-grid, .full-statement-grid, .optics-grid {
         grid-template-columns: 1fr;
       }
       .text-columns { column-count: 1; }
-      .quote-box { position: static; margin-bottom: 30px; }
+      .quote-box, .statement-sidebar { position: static; margin-bottom: 30px; }
       .focus-artwork { padding: 40px 20px; }
     }
   </style>
@@ -375,6 +441,7 @@
     <div class="brand">Синара Арт · Выставочный проект</div>
     <nav>
       <a href="#about">Концепция</a>
+      <a href="#curatorial-statement">Кураторский текст</a>
       <a href="#model">3D-Зал</a>
       <a href="#works">Экспозиция</a>
       <a href="#media">Видео и Саунд</a>
@@ -401,11 +468,12 @@
       <div class="hero-meta">
         <div><span>Куратор</span> Варвара Кармановская</div>
         <div><span>Собрание</span> Галерея «Синара Арт»</div>
-        <div><span>Формат</span> Живопись, фотография, архивное кино, саунд-дизайн</div>
+        <div><span>Экспозиция</span> 13 музейных произведений</div>
+        <div><span>Медиумы</span> Живопись, фото, киномонтаж, 3D</div>
       </div>
     </section>
 
-    <!-- КУРАТОРСКИЙ ТЕКСТ -->
+    <!-- 01 / КОНЦЕПЦИЯ И ОПТИКА -->
     <section>
       <span class="section-label">01 / Концепция и оптика</span>
       <div class="curator-grid">
@@ -413,16 +481,79 @@
           «Когда прямое высказывание заблокировано или обесценено, сакральная форма возвращает художнику право на голос, дистанцию и личный выбор».
         </div>
         <div class="text-columns">
-          <p>В советском и постсоветском искусстве библейский сюжет редко становится прямой религиозной иллюстрацией. Художники уральского андеграунда 1970-х, московские концептуалисты и авторы новейшего времени используют священный канон как культурный шифр — язык иносказания, к которому обращаются там, где прямой политический или публицистический комментарий оказывается невозможен или просто не работает.</p>
-          <p>Экспозиция строится без хронологической линейки и без взгляда «сверху» — с позиции догмы. Зрителю предлагается другая оптика, «снизу вверх»: увидеть, как в периоды исторических сломов сакральный образ меняет свой пластический язык и помогает говорить о власти, коллективной слепоте, вине и границах личного высказывания.</p>
-          <p>В одном пространстве соседствуют разные поколения, школы и техники: живопись, крупноформатная фотография и архивный киномонтаж. Приглушённый свет и специально созданный саунд-дизайн задают экспозиции замедленный ритм созерцания.</p>
+          <p>В советском и постсоветском искусстве библейский сюжет редко становится прямой религиозной иллюстрацией. Священный канон становится формой эзопова языка, которая срабатывает там, где прямой политический или публицистический комментарий оказывается невозможен или бессилен.</p>
+          <p>Экспозиция сознательно отказывается от хронологической развески и от взгляда «сверху» — с позиции конфессиональной или идеологической догмы. Вместо этого выставка предлагает оптику «снизу вверх»: проследить, как в точках исторических сломов сакральный образ меняет оптический и пластический режим, превращаясь в инструмент анализа власти, коллективной слепоты, вины и границ личного высказывания.</p>
+          <p>Сопоставляя живопись, крупноформатную фотографию и авангардный кинематограф 1920-х годов, проект фиксирует сдвиг от метафоры к прямому телесному и этическому действию. Художники разных поколений обращаются к канону, чтобы удержать собственную субъектность — заново проверяя границу между историческим компромиссом и личной ответственностью.</p>
+        </div>
+      </div>
+
+      <div class="optics-grid">
+        <div class="optic-item">
+          <h5>Культурный шифр эпохи</h5>
+          <p>Разговор о власти вне конфессиональной и идеологической догмы.</p>
+        </div>
+        <div class="optic-item">
+          <h5>Оптика «снизу вверх»</h5>
+          <p>Уязвимый человек внутри исторического слома вместо триумфального мифа.</p>
+        </div>
+        <div class="optic-item">
+          <h5>Дистанция метафоры</h5>
+          <p>Сакральный символ глубже и долговечнее прямой сиюминутной публицистики.</p>
+        </div>
+        <div class="optic-item">
+          <h5>Столкновение медиа</h5>
+          <p>Диалог классической живописи, монументальной фотографии и киномонтажа.</p>
         </div>
       </div>
     </section>
 
-    <!-- 02 ВИРТУАЛЬНЫЙ 3D-ЗАЛ -->
+    <!-- 02 / ПОЛНЫЙ КУРАТОРСКИЙ ТЕКСТ -->
+    <section id="curatorial-statement">
+      <span class="section-label">02 / Кураторский текст</span>
+      <div class="full-statement-grid">
+        <div class="statement-body">
+          <p>В советском и постсоветском искусстве библейский сюжет редко становится прямой религиозной иллюстрацией. Художники уральского андеграунда 1970-х, московские концептуалисты и авторы новейшего времени используют священный канон как культурный шифр — язык иносказания, к которому обращаются там, где прямой политический или публицистический комментарий оказывается невозможен или просто не работает.</p>
+
+          <p>Экспозиция строится без хронологической линейки и без взгляда «сверху» — с позиции догмы. Зрителю предлагается другая оптика, «снизу вверх»: увидеть, как в периоды исторических сломов сакральный образ меняет свой пластический язык и помогает говорить о власти, коллективной слепоте, вине и границах личного высказывания.</p>
+
+          <p>В одном зале соседствуют разные поколения, школы и техники: живопись, крупноформатная фотография и архивный киномонтаж. Приглушённый свет и специально написанное для выставки аудиосопровождение задают экспозиции замедленный темп. Маршрут выстроен через три смысловых регистра. Первый разворачивается как зона антропологического кризиса и политической метафоры: от тихой человеческой уязвимости в «Снятии с креста» Александра Алексеева-Свинкина через гротескные образы власти и безнаказанности у Михаила Сажаева, Игоря Вишни и Владимира Степанова — к горькой иронии позднего «Изгнания из Рая» Миши Брусиловского.</p>
+
+          <p>Второй регистр на противоположной стороне зала возвращает канону тишину и масштаб. После камерного пролога с работами Александра Калашникова и ангелами Михаила Сажаева центральной точкой всей экспозиции становится крупноформатная фотография Владимира Куприянова «Не отвержи мене от лица твоего» (1989) — визуальная формула 50-го псалма. Размещённая на чистой десятиметровой стене, она держит масштаб всего пространства и даёт зрителю необходимую паузу и дистанцию.</p>
+
+          <p>В финальной части разговора метафора уступает место прямому этическому выбору художника. Архивный видеомонтаж из фрагментов «Страстей Жанны д’Арк» Карла Теодора Дрейера и «Земли» Александра Довженко напоминает о моменте 1920-х годов, когда кино перенесло сакральный жест из храма в крупный план человеческого лица. Завершает маршрут алтарный триптих, в котором живописная эволюция Германа Метелева — от экспрессивного «Вида с террасы Понтия Пилата» 1970-х к сдержанной аскезе работы «Чтобы руки были чистыми» начала 1990-х — сталкивается с буквальным телесным жестом московского концептуалиста Юрия Альберта.</p>
+        </div>
+
+        <aside class="statement-sidebar">
+          <h4>Художники выставки</h4>
+          <ul>
+            <li>Юрий Альберт</li>
+            <li>Александр Алексеев-Свинкин</li>
+            <li>Миша Брусиловский</li>
+            <li>Игорь Вишня</li>
+            <li>Александр Калашников</li>
+            <li>Владимир Куприянов</li>
+            <li>Герман Метелев</li>
+            <li>Михаил Сажаев</li>
+            <li>Владимир Степанов</li>
+          </ul>
+
+          <h4>Кинодиалог 1920-х</h4>
+          <ul>
+            <li>Карл Теодор Дрейер · «Страсти Жанны д’Арк» (1928)</li>
+            <li>Александр Довженко · «Земля» (1930)</li>
+          </ul>
+
+          <div class="credits-block">
+            <strong>Собрание:</strong> Галерея «Синара Арт»<br>
+            <strong>Куратор проекта:</strong> Варвара Кармановская
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 03 ВИРТУАЛЬНЫЙ 3D-ЗАЛ -->
     <section id="model">
-      <span class="section-label">02 / Пространство · 3D-модель выставки</span>
+      <span class="section-label">03 / Пространство · 3D-модель выставки</span>
       <div class="model-wrapper" id="modelWrapper">
         <div class="model-placeholder" id="modelPlaceholder">
           <span id="modelPlaceholderText">Прокрутите к залу или нажмите, чтобы открыть 3D-пространство</span>
@@ -434,6 +565,7 @@
           <div class="model-control-group" id="camButtons">
             <button type="button" class="model-btn active" data-cam="overview">Обзор зала</button>
             <button type="button" class="model-btn" data-cam="leftWall">Левая стена</button>
+            <button type="button" class="model-btn" data-cam="oppositeWall">Второй регистр</button>
             <button type="button" class="model-btn" data-cam="center">Центр / Куприянов</button>
             <button type="button" class="model-btn" data-cam="triptych">Триптих</button>
           </div>
@@ -449,9 +581,9 @@
       </div>
     </section>
 
-    <!-- 03 РЕГИСТРЫ И КАРТИНЫ -->
+    <!-- 04 РЕГИСТРЫ И КАРТИНЫ -->
     <section id="works">
-      <span class="section-label">03 / Экспозиция · Три смысловых регистра</span>
+      <span class="section-label">04 / Экспозиция · Три смысловых регистра</span>
 
       <!-- РЕГИСТР 1 -->
       <div class="register-header">
@@ -503,12 +635,36 @@
         </div>
       </div>
 
-      <!-- ВТОРОЙ РЕГИСТР: КУПРИЯНОВ (ЦЕНТРАЛЬНАЯ РАБОТА) -->
+      <!-- ВТОРОЙ РЕГИСТР: КАМЕРНЫЙ ПРОЛОГ И ДИАЛОГ ВЕСТНИКОВ -->
       <div class="register-header" style="margin-top: 100px;">
         <h3>Второй регистр · Противоположная стена</h3>
         <p>Возвращение дистанции, масштаба и созерцательной тишины</p>
       </div>
 
+      <div class="art-grid">
+        <div class="art-card" data-artwork-key="kalashnikov">
+          <div class="art-img-box"><img loading="lazy" src="assets/img/kalashnikov.png" alt="Встреча Марии и Елизаветы" onerror="this.parentElement.innerText='[Фото: Калашников «Встреча Марии и Елизаветы»]'"></div>
+          <div class="art-title">«Встреча Марии и Елизаветы»</div>
+          <div class="art-author">А. А. Калашников</div>
+          <div class="art-desc">Камерный пролог: переход от гротеска и тревоги к сосредоточенности и паузе.</div>
+        </div>
+
+        <div class="art-card" data-artwork-key="sazhaev_gavriil">
+          <div class="art-img-box"><img loading="lazy" src="assets/img/sazhaev-angel1.png" alt="Ангел Гавриил" onerror="this.parentElement.innerText='[Фото: Сажаев «Ангел Гавриил»]'"></div>
+          <div class="art-title">«Ангел Гавриил»</div>
+          <div class="art-author">М. П. Сажаев</div>
+          <div class="art-desc">Диалог вестников: светоносная метафизическая пауза.</div>
+        </div>
+
+        <div class="art-card" data-artwork-key="sazhaev_mikhail">
+          <div class="art-img-box"><img loading="lazy" src="assets/img/sazhaev-angel2.png" alt="Ангел Михаил" onerror="this.parentElement.innerText='[Фото: Сажаев «Ангел Михаил»]'"></div>
+          <div class="art-title">«Ангел Михаил»</div>
+          <div class="art-author">М. П. Сажаев</div>
+          <div class="art-desc">Диалог вестников: пластическое возвращение к сакральному источнику и тишине.</div>
+        </div>
+      </div>
+
+      <!-- ВТОРОЙ РЕГИСТР: ЦЕНТРАЛЬНАЯ РАБОТА КУПРИЯНОВА -->
       <div class="focus-artwork" data-artwork-key="kupriyanov">
         <span class="section-label">Центральная визуальная точка зала</span>
         <div class="focus-img-wrap">
@@ -517,7 +673,7 @@
         <h4>«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»</h4>
         <div class="art-author">Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма</div>
         <p style="max-width: 650px; margin: 16px auto 0; font-size: 14px; color: #555;">
-          Чистые свободные поля стены вокруг работы создают физическую паузу. Пространство возвращает зрителю дистанцию после гротеска и сгущения первого регистра.
+          Чистые свободные поля десятиметровой стены вокруг работы создают физическую паузу. Пространство возвращает зрителю дистанцию после гротеска и сгущения первого регистра.
         </p>
       </div>
 
@@ -551,9 +707,9 @@
       </div>
     </section>
 
-    <!-- 04 ВИДЕО И ЗВУК -->
+    <!-- 05 ВИДЕО И ЗВУК -->
     <section id="media">
-      <span class="section-label">04 / Медиакомпоненты</span>
+      <span class="section-label">05 / Медиакомпоненты</span>
       <div class="media-grid">
         <!-- Архивный видеокомментарий -->
         <div class="video-frame">
@@ -605,7 +761,7 @@
       </div>
       <div>
         <strong>Экспозиция</strong><br>
-        10 музейных работ, видеоархив, пространственный 3D-зал
+        13 музейных работ, видеоархив, пространственный 3D-зал
       </div>
       <div>
         <strong>Институция</strong><br>
@@ -624,7 +780,7 @@
   </script>
 
   <script type="module">
-  // --- СПРАВОЧНИК РАБОТ ИЗ КАТАЛОГА ---
+  // --- СПРАВОЧНИК РАБОТ ИЗ КАТАЛОГА (13 РАБОТ) ---
   const ARTWORKS = {
     svinkin: {
       title: '«Снятие с креста»',
@@ -662,6 +818,24 @@
       desc: 'Предельный разрыв: конфликт религиозного канона и жесткой публицистики.',
       aliases: ['vishnya2', 'высказывание', 'чип малевича', 'малевича', 'либ.рев']
     },
+    kalashnikov: {
+      title: '«Встреча Марии и Елизаветы»',
+      meta: 'А. А. Калашников',
+      desc: 'Камерный пролог: переход от гротеска и тревоги к сосредоточенности, паузе и тишине.',
+      aliases: ['kalashnikov', 'калашников', 'встреча марии и елизаветы', 'елизаветы', 'марии']
+    },
+    sazhaev_gavriil: {
+      title: '«Ангел Гавриил»',
+      meta: 'М. П. Сажаев',
+      desc: 'Диалог вестников: парные образы ангелов. Светоносная метафизическая пауза.',
+      aliases: ['sazhaev_gavriil', 'гавриил', 'ангел гавриил', 'вестник']
+    },
+    sazhaev_mikhail: {
+      title: '«Ангел Михаил»',
+      meta: 'М. П. Сажаев',
+      desc: 'Диалог вестников: пластическое возвращение к сакральному источнику, масштабу и тишине.',
+      aliases: ['sazhaev_mikhail', 'михаил', 'ангел михаил', 'архангел']
+    },
     kupriyanov: {
       title: '«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»',
       meta: 'Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма',
@@ -688,7 +862,7 @@
     }
   };
 
-  // Привязка точных paintingId из 3D-модели (exhibition-model.glb) к карточкам каталога ARTWORKS
+  // Привязка 13 paintingId из 3D-модели (exhibition-model.glb) к каталогу
   const PAINTING_ID_MAP = {
     'pl-1794584366130-lr9a': 'kupriyanov',
     'pl-1794584984013-f4kt': 'metelev1',
@@ -700,9 +874,9 @@
     'pl-1795357623171-8wf0': 'stepanov',
     'pl-1794586388730-9zc1': 'brusilovsky',
     'pl-1794586510311-5svb': 'vishnya2',
-    'pl-1794586694154-c8us': 'svinkin',
-    'pl-1794584564420-9hww': 'sazhaev',
-    'pl-1794584641164-93ts': 'vishnya1'
+    'pl-1794586694154-c8us': 'kalashnikov',
+    'pl-1794584564420-9hww': 'sazhaev_gavriil',
+    'pl-1794584641164-93ts': 'sazhaev_mikhail'
   };
 
   const pickedBadge = document.getElementById('pickedBadge');
@@ -843,7 +1017,6 @@
     statusEl.innerText = 'Инициализация 3D-сцены...';
     modelPlaceholderText.innerText = 'Подготовка 3D-зала...';
 
-    // Даём браузеру завершить отрисовку кадра интерфейса перед загрузкой модулей и созданием WebGL
     await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
     const [
@@ -888,7 +1061,6 @@
     }
     host.appendChild(renderer.domElement);
 
-    // Освещение: на мобильных без тяжёлого PMREMGenerator + RoomEnvironment на старте
     scene.add(new THREE.AmbientLight(0xffffff, mobile ? 0.65 : 0.4));
     scene.add(new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, mobile ? 0.85 : 0.65));
 
@@ -915,10 +1087,11 @@
     controls.target.set(6.75, 1.5, -3.5);
 
     const presets = {
-      overview: { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
-      leftWall: { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
-      center:   { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
-      triptych: { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
+      overview:     { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
+      leftWall:     { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
+      oppositeWall: { pos: [9.0, 1.6, -2.5], target: [12.0, 1.6, -2.5] },
+      center:       { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
+      triptych:     { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
     };
 
     let animGoal = null;
@@ -994,7 +1167,7 @@
 
     screenVideoBtn.addEventListener('click', async () => {
       if (!mediaScreenObj) {
-        statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «04 / Медиакомпоненты»';
+        statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «05 / Медиакомпоненты»';
         return;
       }
       if (!screenVideoEnabled) {
@@ -1191,7 +1364,6 @@
       renderer.setSize(host.clientWidth, host.clientHeight);
     });
 
-    // Рендерим кадры только когда 3D-зал виден в области просмотра
     renderer.setAnimationLoop(() => {
       if (!hallInViewport && !animGoal) return;
       if (animGoal) {
@@ -1206,7 +1378,6 @@
     });
   }
 
-  // Если пользователь нажал на кнопку камеры до загрузки 3D-зала — запускаем инициализацию сразу
   document.getElementById('camButtons').addEventListener('click', (e) => {
     const key = e.target.dataset.cam;
     if (key && !hallInitialized) {
@@ -1219,7 +1390,6 @@
     if (!hallInitialized) initHall();
   }, { once: true });
 
-  // Отслеживаем появление блока #modelWrapper в области видимости
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {
