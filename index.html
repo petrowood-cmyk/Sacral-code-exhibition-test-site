@@ -1,852 +1,436 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>САКРАЛЬНЫЙ КОД · Синара Арт</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --text: #111111;
-      --muted: #767676;
-      --border: #e2e2e2;
-      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  // --- СПРАВОЧНИК РАБОТ ИЗ КАТАЛОГА ---
+  // Ключом может быть точный paintingId из GLB (например, 'pl-123456-abcd') или slug/имя файла
+  const ARTWORKS = {
+    svinkin: {
+      title: '«Снятие с креста»',
+      meta: 'А. А. Алексеев-Свинкин · 2002',
+      desc: 'Тихая эмпатия вместо церковного или имперского пафоса.',
+      aliases: ['svinkin', 'снятие с креста', 'алексеев-свинкин']
+    },
+    sazhaev: {
+      title: '«Заговор чёрных бутылок»',
+      meta: 'М. П. Сажаев · 1995',
+      desc: 'Гротескная метафора кулуарного сговора и слепоты.',
+      aliases: ['sazhaev', 'заговор чёрных бутылок', 'заговор черных бутылок', 'сажаев']
+    },
+    vishnya1: {
+      title: '«Трон Люцифера»',
+      meta: 'И. Б. Вишня · 2012',
+      desc: 'Расщеплённый образ земной и темной власти.',
+      aliases: ['vishnya1', 'трон люцифера']
+    },
+    stepanov: {
+      title: '«Пир Валтасара»',
+      meta: 'В. А. Степанов · 1994',
+      desc: 'Опьянение безнаказанностью и слепота власти накануне краха.',
+      aliases: ['stepanov', 'пир валтасара', 'степанов']
+    },
+    brusilovsky: {
+      title: '«Изгнание из Рая»',
+      meta: 'М. Ш. Брусиловский · 2001',
+      desc: 'Центральный сдвиг регистра: горькая ирония вместо священного ужаса.',
+      aliases: ['brusilovsky', 'изгнание из рая', 'брусиловский']
+    },
+    vishnya2: {
+      title: '«Высказывание N3. Чип Малевича. Либ.Рев.»',
+      meta: 'И. Б. Вишня · 2007',
+      desc: 'Предельный разрыв: конфликт религиозного канона и жесткой публицистики.',
+      aliases: ['vishnya2', 'высказывание', 'чип малевича', 'вишня']
+    },
+    kupriyanov: {
+      title: '«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»',
+      meta: 'Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма',
+      desc: 'Чистые свободные поля стены вокруг работы создают физическую паузу. Пространство возвращает зрителю дистанцию после гротеска и сгущения первого регистра.',
+      aliases: ['kupriyanov', 'куприянов', 'не отвержи']
+    },
+    metelev1: {
+      title: '«Вид с террасы Понтия Пилата»',
+      meta: 'Г. С. Метелев · 1972–1973',
+      desc: 'Попытка уйти от исторического выбора и дистанцироваться.',
+      aliases: ['metelev1', 'вид с террасы понтий пилата', 'террасы понтий пилата']
+    },
+    albert: {
+      title: '«Эту работу художник написал собственной кровью»',
+      meta: 'Ю. Ф. Альберт · 2004 (Концептуализм)',
+      desc: 'Отказ от метафоры. Буквальный биологический след автора вместо риторики.',
+      aliases: ['albert', 'собственной кровью', 'альберт']
+    },
+    metelev2: {
+      title: '«Чтобы руки были чистыми»',
+      meta: 'Г. С. Метелев · 1991–1993',
+      desc: 'Монохромная аскеза как итог тридцатилетней эволюции мастера.',
+      aliases: ['metelev2', 'чтобы руки были чистыми', 'метелев']
+    }
+  };
+
+  // Если знаете точные paintingId из GLB, пропишите здесь соответствие:
+  // 'pl-1795092201246-xxxx': 'kupriyanov',
+  const PAINTING_ID_MAP = {};
+
+  function resolveArtwork(userData, objectName, hitMesh) {
+    const rawId = userData?.paintingId ? String(userData.paintingId).trim() : '';
+    if (rawId && PAINTING_ID_MAP[rawId] && ARTWORKS[PAINTING_ID_MAP[rawId]]) {
+      return ARTWORKS[PAINTING_ID_MAP[rawId]];
+    }
+    if (rawId && ARTWORKS[rawId]) {
+      return ARTWORKS[rawId];
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 15px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
+    const texName = hitMesh?.material?.map?.name || '';
+    const hay = `${rawId} ${userData?.title || ''} ${objectName || ''} ${texName}`.toLowerCase();
 
-    a { color: inherit; text-decoration: none; }
-
-    header {
-      position: sticky;
-      top: 0;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 40px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 100;
-      font-size: 13px;
-      letter-spacing: 0.02em;
-    }
-
-    .brand { font-weight: 500; text-transform: uppercase; }
-    nav { display: flex; gap: 32px; }
-    nav a:hover { color: var(--muted); }
-
-    .sound-toggle {
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 40px;
-      cursor: pointer;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-      user-select: none;
-    }
-    .sound-toggle:hover { border-color: var(--text); }
-    .indicator {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #ccc;
-    }
-    .indicator.active { background: #00bb34; }
-
-    .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
-
-    section {
-      padding: 100px 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 40px;
-      display: block;
-    }
-
-    .hero {
-      padding-top: 120px;
-      padding-bottom: 90px;
-    }
-    .hero h1 {
-      font-size: clamp(48px, 6vw, 84px);
-      font-weight: 400;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      margin-bottom: 30px;
-      max-width: 1100px;
-    }
-    .hero .subtitle {
-      font-size: 22px;
-      font-weight: 300;
-      color: var(--muted);
-      max-width: 800px;
-      margin-bottom: 50px;
-      line-height: 1.4;
-    }
-    .hero-meta {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
-      font-size: 13px;
-    }
-    .hero-meta span { color: var(--muted); display: block; margin-bottom: 4px; }
-
-    .curator-grid {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 60px;
-    }
-    .quote-box {
-      font-size: 26px;
-      line-height: 1.35;
-      font-weight: 300;
-      letter-spacing: -0.01em;
-      position: sticky;
-      top: 100px;
-    }
-    .text-columns {
-      column-count: 2;
-      column-gap: 50px;
-      font-size: 15px;
-      color: #222;
-    }
-    .text-columns p { margin-bottom: 24px; text-align: justify; }
-
-    /* --- 02 3D МОДЕЛЬ ЗАЛА (THREE.JS) --- */
-    .model-wrapper {
-      width: 100%;
-      height: 75vh;
-      min-height: 520px;
-      border: 1px solid var(--border);
-      background: #121417;
-      position: relative;
-      overflow: hidden;
-    }
-    #hallCanvasHost {
-      width: 100%;
-      height: 100%;
-    }
-    #hallCanvasHost canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .model-controls {
-      position: absolute;
-      bottom: 20px;
-      left: 20px;
-      right: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      gap: 12px;
-      flex-wrap: wrap;
-      z-index: 5;
-    }
-    .model-control-group {
-      display: flex;
-      gap: 6px;
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      padding: 6px;
-      border: 1px solid var(--border);
-      border-radius: 40px;
-      flex-wrap: wrap;
-    }
-    .model-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 14px;
-      border-radius: 30px;
-      font-family: var(--font);
-      font-size: 12px;
-      color: var(--text);
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .model-btn:hover { background: #efefef; }
-    .model-btn.active { background: var(--text); color: #fff; }
-    .model-badge {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      z-index: 5;
-      background: rgba(17, 17, 17, 0.82);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      max-width: 360px;
-      display: none;
-    }
-    .model-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 12px;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* --- 03 КАТАЛОГ --- */
-    .register-header { margin-bottom: 50px; }
-    .register-header h3 { font-size: 32px; font-weight: 400; letter-spacing: -0.02em; }
-    .register-header p { color: var(--muted); font-size: 16px; margin-top: 6px; }
-
-    .art-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 40px;
-      margin-bottom: 80px;
-    }
-    .art-card { display: flex; flex-direction: column; }
-    .art-img-box {
-      width: 100%;
-      aspect-ratio: 4/3;
-      background: #f4f4f4;
-      margin-bottom: 16px;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 13px;
-      overflow: hidden;
-      padding: 12px;
-      text-align: center;
-    }
-    .art-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.4s ease;
-    }
-    .art-img-box:has(img) { padding: 0; }
-    .art-card:hover .art-img-box img { transform: scale(1.02); }
-    .art-title { font-weight: 500; font-size: 15px; }
-    .art-author { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
-    .art-desc { font-size: 13px; color: #444; border-top: 1px solid #f0f0f0; padding-top: 8px; }
-
-    .focus-artwork {
-      background: #fafafa;
-      padding: 80px 40px;
-      border: 1px solid var(--border);
-      margin: 40px 0 80px;
-      text-align: center;
-    }
-    .focus-artwork .focus-img-wrap {
-      max-width: 960px;
-      margin: 0 auto 32px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 24px;
-    }
-    .focus-artwork .focus-img-wrap img {
-      width: 100%;
-      max-height: 540px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-    .focus-artwork h4 { font-size: 24px; font-weight: 400; margin-bottom: 6px; }
-
-    /* --- 04 МЕДИА --- */
-    .media-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 60px;
-    }
-    .video-frame, .audio-player-box {
-      border: 1px solid var(--border);
-      padding: 30px;
-      background: #fafafa;
-    }
-    .video-box {
-      width: 100%;
-      aspect-ratio: 16/9;
-      background: #000;
-      margin-bottom: 20px;
-    }
-    .audio-player-box audio { width: 100%; margin: 12px 0 0; }
-
-    footer {
-      padding: 80px 40px;
-      font-size: 13px;
-      color: var(--muted);
-      border-top: 1px solid var(--border);
-    }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 30px;
-    }
-
-    @media (max-width: 900px) {
-      header { padding: 14px 20px; }
-      nav { display: none; }
-      .container { padding: 0 20px; }
-      .curator-grid, .art-grid, .media-grid, .hero-meta, .footer-grid {
-        grid-template-columns: 1fr;
+    for (const item of Object.values(ARTWORKS)) {
+      if (item.aliases?.some(alias => hay.includes(alias.toLowerCase()))) {
+        return item;
       }
-      .text-columns { column-count: 1; }
-      .quote-box { position: static; margin-bottom: 30px; }
-      .focus-artwork { padding: 40px 20px; }
-    }
-  </style>
-</head>
-<body>
-
-  <header>
-    <div class="brand">Синара Арт · Выставочный проект</div>
-    <nav>
-      <a href="#about">Концепция</a>
-      <a href="#model">3D-Зал</a>
-      <a href="#works">Экспозиция</a>
-      <a href="#media">Видео и Саунд</a>
-    </nav>
-    <div class="sound-toggle" id="soundToggleBtn">
-      <span class="indicator" id="soundIndicator"></span>
-      <span id="soundLabel">Звук выставки: Выкл</span>
-    </div>
-  </header>
-
-  <audio id="bgSound" loop preload="metadata">
-    <source src="assets/media/soundtrack.m4a" type="audio/mp4">
-  </audio>
-
-  <div class="container">
-
-    <section class="hero" id="about">
-      <span class="section-label">Кураторский проект</span>
-      <h1>САКРАЛЬНЫЙ КОД</h1>
-      <p class="subtitle">Библейский сюжет как культурный шифр и язык иносказания в советском и постсоветском искусстве</p>
-
-      <div class="hero-meta">
-        <div><span>Куратор</span> Варвара Кармановская</div>
-        <div><span>Собрание</span> Галерея «Синара Арт»</div>
-        <div><span>Формат</span> Живопись, фотография, архивное кино, саунд-дизайн</div>
-      </div>
-    </section>
-
-    <section>
-      <span class="section-label">01 / Концепция и оптика</span>
-      <div class="curator-grid">
-        <div class="quote-box">
-          «Когда прямое высказывание заблокировано или обесценено, сакральная форма возвращает художнику право на голос, дистанцию и личный выбор».
-        </div>
-        <div class="text-columns">
-          <p>В советском и постсоветском искусстве библейский сюжет редко становится прямой религиозной иллюстрацией. Художники уральского андеграунда 1970-х, московские концептуалисты и авторы новейшего времени используют священный канон как культурный шифр — язык иносказания, к которому обращаются там, где прямой политический или публицистический комментарий оказывается невозможен или просто не работает.</p>
-          <p>Экспозиция строится без хронологической линейки и без взгляда «сверху» — с позиции догмы. Зрителю предлагается другая оптика, «снизу вверх»: увидеть, как в периоды исторических сломов сакральный образ меняет свой пластический язык и помогает говорить о власти, коллективной слепоте, вине и границах личного высказывания.</p>
-          <p>В одном пространстве соседствуют разные поколения, школы и техники: живопись, крупноформатная фотография и архивный киномонтаж. Приглушённый свет и специально созданный саунд-дизайн задают экспозиции замедленный ритм созерцания.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 02 ВИРТУАЛЬНЫЙ 3D-ЗАЛ -->
-    <section id="model">
-      <span class="section-label">02 / Пространство · 3D-модель выставки</span>
-      <div class="model-wrapper" id="modelWrapper">
-        <div class="model-badge" id="pickedBadge"></div>
-        <div id="hallCanvasHost"></div>
-
-        <div class="model-controls">
-          <div class="model-control-group" id="camButtons">
-            <button type="button" class="model-btn active" data-cam="overview">Обзор зала</button>
-            <button type="button" class="model-btn" data-cam="leftWall">Левая стена</button>
-            <button type="button" class="model-btn" data-cam="center">Центр / Куприянов</button>
-            <button type="button" class="model-btn" data-cam="triptych">Триптих</button>
-          </div>
-          <div class="model-control-group">
-            <button type="button" class="model-btn" id="screenVideoBtn">Видео на экране: Выкл</button>
-            <button type="button" class="model-btn" id="resetCamBtn">Сброс</button>
-          </div>
-        </div>
-      </div>
-      <div class="model-note">
-        <span>ЛКМ — вращение · ПКМ / Shift+ЛКМ — перемещение · Колёсико — масштаб · Клик по объекту — инфо</span>
-        <span id="modelStatus">Загрузка 3D-зала...</span>
-      </div>
-    </section>
-
-    <!-- 03 РЕГИСТРЫ И КАРТИНЫ -->
-    <section id="works">
-      <span class="section-label">03 / Экспозиция · Три смысловых регистра</span>
-
-      <div class="register-header">
-        <h3>Первый регистр · Левая стена</h3>
-        <p>Кризис и политическая метафора: от тихой уязвимости к сатире и распаду канона</p>
-      </div>
-
-      <div class="art-grid">
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/svinkin.png" alt="Снятие с креста" onerror="this.parentElement.innerText='[Фото: Снятие с креста]'"></div>
-          <div class="art-title">«Снятие с креста»</div>
-          <div class="art-author">А. А. Алексеев-Свинкин · 2002</div>
-          <div class="art-desc">Тихая эмпатия вместо церковного или имперского пафоса.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/sazhaev.png" alt="Заговор чёрных бутылок" onerror="this.parentElement.innerText='[Фото: Заговор чёрных бутылок]'"></div>
-          <div class="art-title">«Заговор чёрных бутылок»</div>
-          <div class="art-author">М. П. Сажаев · 1995</div>
-          <div class="art-desc">Гротескная метафора кулуарного сговора и слепоты.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/vishnya1.png" alt="Трон Люцифера" onerror="this.parentElement.innerText='[Фото: Трон Люцифера]'"></div>
-          <div class="art-title">«Трон Люцифера»</div>
-          <div class="art-author">И. Б. Вишня · 2012</div>
-          <div class="art-desc">Расщеплённый образ земной и темной власти.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/stepanov.png" alt="Пир Валтасара" onerror="this.parentElement.innerText='[Фото: Пир Валтасара]'"></div>
-          <div class="art-title">«Пир Валтасара»</div>
-          <div class="art-author">В. А. Степанов · 1994</div>
-          <div class="art-desc">Опьянение безнаказанностью и слепота власти накануне краха.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/brusilovsky.png" alt="Изгнание из Рая" onerror="this.parentElement.innerText='[Фото: Изгнание из Рая]'"></div>
-          <div class="art-title">«Изгнание из Рая»</div>
-          <div class="art-author">М. Ш. Брусиловский · 2001</div>
-          <div class="art-desc">Центральный сдвиг регистра: горькая ирония вместо священного ужаса.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/vishnya2.png" alt="Высказывание N3" onerror="this.parentElement.innerText='[Фото: Чип Малевича]'"></div>
-          <div class="art-title">«Высказывание N3. Чип Малевича. Либ.Рев.»</div>
-          <div class="art-author">И. Б. Вишня · 2007</div>
-          <div class="art-desc">Предельный разрыв: конфликт религиозного канона и жесткой публицистики.</div>
-        </div>
-      </div>
-
-      <div class="register-header" style="margin-top: 100px;">
-        <h3>Второй регистр · Противоположная стена</h3>
-        <p>Возвращение дистанции, масштаба и созерцательной тишины</p>
-      </div>
-
-      <div class="focus-artwork">
-        <span class="section-label">Центральная визуальная точка зала</span>
-        <div class="focus-img-wrap">
-          <img src="assets/img/kupriyanov.png" alt="Не отвержи мене от лица Твоего" onerror="this.parentElement.innerHTML='<div style=&quot;padding:120px 20px;color:#767676;&quot;>[ Фотография крупного формата: Владимир Куприянов ]</div>'">
-        </div>
-        <h4>«Не отве́ржи мене́ от лица́ Твоего́, и Ду́ха Твоего́ Свята́го не отыми́ от мене́»</h4>
-        <div class="art-author">Владимир Куприянов · 1989 · Фотографическая формула 50-го псалма</div>
-        <p style="max-width: 650px; margin: 16px auto 0; font-size: 14px; color: #555;">
-          Чистые свободные поля стены вокруг работы создают физическую паузу. Пространство возвращает зрителю дистанцию после гротеска и сгущения первого регистра.
-        </p>
-      </div>
-
-      <div class="register-header" style="margin-top: 100px;">
-        <h3>Точка сборки · Финальный алтарный триптих</h3>
-        <p>Ответственность художника: от попытки «умыть руки» к телесной аскезе</p>
-      </div>
-
-      <div class="art-grid" style="margin-bottom: 0;">
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/metelev1.jpg" alt="Вид с террасы Понтия Пилата" onerror="this.parentElement.innerText='[Левое крыло: Метелев 1970-е]'"></div>
-          <div class="art-title">«Вид с террасы Понтия Пилата»</div>
-          <div class="art-author">Г. С. Метелев · 1972–1973</div>
-          <div class="art-desc">Попытка уйти от исторического выбора и дистанцироваться.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/albert.png" alt="Эту работу художник написал собственной кровью" onerror="this.parentElement.innerText='[Центр: Юрий Альберт 2004]'"></div>
-          <div class="art-title">«Эту работу художник написал собственной кровью»</div>
-          <div class="art-author">Ю. Ф. Альберт · 2004 (Концептуализм)</div>
-          <div class="art-desc">Отказ от метафоры. Буквальный биологический след автора вместо риторики.</div>
-        </div>
-
-        <div class="art-card">
-          <div class="art-img-box"><img src="assets/img/metelev2.jpg" alt="Чтобы руки были чистыми" onerror="this.parentElement.innerText='[Правое крыло: Г. С. Метелев «Чтобы руки были чистыми», 1991–1993]'"></div>
-          <div class="art-title">«Чтобы руки были чистыми»</div>
-          <div class="art-author">Г. С. Метелев · 1991–1993</div>
-          <div class="art-desc">Монохромная аскеза как итог тридцатилетней эволюции мастера.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 ВИДЕО И ЗВУК -->
-    <section id="media">
-      <span class="section-label">04 / Медиакомпоненты</span>
-      <div class="media-grid">
-        <div class="video-frame">
-          <h4 style="font-size: 18px; margin-bottom: 6px;">Архивный видеокомментарий (1928–1930)</h4>
-          <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">
-            «Страсти Жанны д’Арк» (К. Т. Дрейер) & «Земля» (А. Довженко)
-          </p>
-          <div class="video-box">
-            <video id="archiveVideo" width="100%" height="100%" controls preload="metadata" loop playsinline style="background:#000;">
-              <source src="assets/media/video-montage.mp4" type="video/mp4">
-            </video>
-          </div>
-          <p style="font-size: 13px; color: #444;">
-            Монтаж фиксирует момент 1920-х годов: кино переносит сакральный жест из церковного пространства в крупный план человеческого лица, открывая оптику личной ответственности.
-          </p>
-        </div>
-
-        <div class="audio-player-box">
-          <h4 style="font-size: 18px; margin-bottom: 6px;">Авторский саунд-дизайн</h4>
-          <p style="color: var(--muted); font-size: 13px; margin-bottom: 20px;">
-            Акустическая партитура выставочного пространства
-          </p>
-          <div style="background: #fff; border: 1px solid var(--border); padding: 24px; text-align: center;">
-            <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px;">Звуковая дорожка экспозиции</p>
-            <audio id="playerSound" controls preload="metadata" style="width: 100%;">
-              <source src="assets/media/soundtrack.m4a" type="audio/mp4">
-            </audio>
-          </div>
-          <p style="font-size: 13px; color: #444; margin-top: 20px;">
-            Специально написанный саунд-дизайн задает замедленный темп движения по залу, отделяя восприятие искусства от суеты внешнего мира.
-          </p>
-        </div>
-      </div>
-    </section>
-
-  </div>
-
-  <footer>
-    <div class="container footer-grid">
-      <div>
-        <strong style="color: var(--text);">САКРАЛЬНЫЙ КОД</strong><br>
-        Выставка из собрания фонда «Синара Арт»
-      </div>
-      <div>
-        <strong>Куратор</strong><br>
-        Варвара Кармановская
-      </div>
-      <div>
-        <strong>Экспозиция</strong><br>
-        10 музейных работ, видеоархив, пространственный 3D-зал
-      </div>
-      <div>
-        <strong>Институция</strong><br>
-        Галерея Синара Арт · Екатеринбург
-      </div>
-    </div>
-  </footer>
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-    }
-  }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-    // --- АУДИО ---
-    const bgAudio = document.getElementById('bgSound');
-    const playerAudio = document.getElementById('playerSound');
-    const indicator = document.getElementById('soundIndicator');
-    const label = document.getElementById('soundLabel');
-    const soundToggleBtn = document.getElementById('soundToggleBtn');
-    let isPlaying = false;
-
-    function setBgUi(active) {
-      isPlaying = active;
-      indicator.classList.toggle('active', active);
-      label.innerText = active ? 'Звук выставки: Вкл' : 'Звук выставки: Выкл';
     }
 
-    soundToggleBtn.addEventListener('click', () => {
-      if (isPlaying) {
-        bgAudio.pause();
-        setBgUi(false);
-      } else {
-        if (!playerAudio.paused) playerAudio.pause();
-        bgAudio.play().then(() => setBgUi(true)).catch(e => console.log('Playback error:', e));
-      }
-    });
-
-    playerAudio.addEventListener('play', () => {
-      if (!bgAudio.paused) {
-        bgAudio.pause();
-        setBgUi(false);
-      }
-    });
-
-    // --- THREE.JS 3D-ЗАЛ ---
-    const host = document.getElementById('hallCanvasHost');
-    const statusEl = document.getElementById('modelStatus');
-    const pickedBadge = document.getElementById('pickedBadge');
-    const screenVideoBtn = document.getElementById('screenVideoBtn');
-    const archiveVideo = document.getElementById('archiveVideo');
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x16181c);
-
-    const camera = new THREE.PerspectiveCamera(
-      48,
-      Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
-      0.1,
-      200
-    );
-    camera.position.set(6.75, 2.1, 4.2);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(host.clientWidth, host.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    host.appendChild(renderer.domElement);
-
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.45;
-
-    // Свет: мягкая база + подсветка зала поверх встроенных спотов GLB
-    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-    const hemiLight = new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, 0.65);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.85);
-    dirLight.position.set(8, 9, 6);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    scene.add(dirLight);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.maxDistance = 30;
-    controls.target.set(6.75, 1.5, -3.5);
-
-    const presets = {
-      overview: { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
-      leftWall: { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
-      center:   { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
-      triptych: { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
-    };
-
-    let animGoal = null;
-    function flyToPreset(key) {
-      const p = presets[key];
-      if (!p) return;
-      animGoal = {
-        pos: new THREE.Vector3(...p.pos),
-        target: new THREE.Vector3(...p.target)
+    if (rawId) {
+      return {
+        title: userData?.title || `Экспонат (${rawId})`,
+        meta: userData?.wallId ? `Стена: ${userData.wallId}` : '',
+        desc: userData?.description || ''
       };
-      document.querySelectorAll('#camButtons .model-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cam === key);
-      });
+    }
+    return null;
+  }
+
+  // --- АУДИО ---
+  const bgAudio = document.getElementById('bgSound');
+  const playerAudio = document.getElementById('playerSound');
+  const indicator = document.getElementById('soundIndicator');
+  const label = document.getElementById('soundLabel');
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  let isPlaying = false;
+
+  function setBgUi(active) {
+    isPlaying = active;
+    indicator.classList.toggle('active', active);
+    label.innerText = active ? 'Звук выставки: Вкл' : 'Звук выставки: Выкл';
+  }
+
+  soundToggleBtn.addEventListener('click', () => {
+    if (isPlaying) {
+      bgAudio.pause();
+      setBgUi(false);
+    } else {
+      if (!playerAudio.paused) playerAudio.pause();
+      bgAudio.play().then(() => setBgUi(true)).catch(e => console.log('Playback error:', e));
+    }
+  });
+
+  playerAudio.addEventListener('play', () => {
+    if (!bgAudio.paused) {
+      bgAudio.pause();
+      setBgUi(false);
+    }
+  });
+
+  // --- THREE.JS 3D-ЗАЛ ---
+  const host = document.getElementById('hallCanvasHost');
+  const statusEl = document.getElementById('modelStatus');
+  const pickedBadge = document.getElementById('pickedBadge');
+  const screenVideoBtn = document.getElementById('screenVideoBtn');
+
+  pickedBadge.style.maxWidth = '420px';
+  pickedBadge.style.lineHeight = '1.45';
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x16181c);
+
+  const camera = new THREE.PerspectiveCamera(
+    48,
+    Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight),
+    0.1,
+    200
+  );
+  camera.position.set(6.75, 2.1, 4.2);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  host.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.45;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x2a2d34, 0.65));
+
+  const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.85);
+  dirLight.position.set(8, 9, 6);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(1024, 1024);
+  scene.add(dirLight);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxDistance = 30;
+  controls.target.set(6.75, 1.5, -3.5);
+
+  const presets = {
+    overview: { pos: [6.75, 2.1, 4.2], target: [6.75, 1.5, -3.5] },
+    leftWall: { pos: [4.2, 1.6, -2.5], target: [1.5, 1.6, -3.5] },
+    center:   { pos: [6.75, 1.6, -1.0], target: [6.75, 1.6, -6.4] },
+    triptych: { pos: [9.2, 1.6, -2.5], target: [11.8, 1.6, -3.5] }
+  };
+
+  let animGoal = null;
+
+  function flyTo(posVec, targetVec) {
+    animGoal = {
+      pos: posVec.clone(),
+      target: targetVec.clone()
+    };
+  }
+
+  function flyToPreset(key) {
+    const p = presets[key];
+    if (!p) return;
+    flyTo(new THREE.Vector3(...p.pos), new THREE.Vector3(...p.target));
+    document.querySelectorAll('#camButtons .model-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.cam === key);
+    });
+  }
+
+  // Плавный подлёт к выбранному объекту с учётом нормали поверхности и его размеров
+  function flyToObject(targetObj, hitPoint, hitNormal) {
+    const box = new THREE.Box3().setFromObject(targetObj);
+    const center = box.isEmpty() ? hitPoint.clone() : box.getCenter(new THREE.Vector3());
+    const size = box.isEmpty()
+      ? new THREE.Vector3(1, 1, 0.2)
+      : box.getSize(new THREE.Vector3());
+
+    const maxDim = Math.max(size.x, size.y, size.z, 0.8);
+    const fovRad = THREE.MathUtils.degToRad(camera.fov);
+    const distance = THREE.MathUtils.clamp((maxDim * 1.35) / Math.tan(fovRad / 2), 1.6, 8.5);
+
+    let dir = new THREE.Vector3();
+    if (hitNormal && hitNormal.lengthSq() > 0.001) {
+      dir.copy(hitNormal).normalize();
+    } else {
+      // Направление от центра зала к картине
+      dir.subVectors(center, controls.target).setY(0);
+      if (dir.lengthSq() < 0.001) dir.set(0, 0, 1);
+      dir.normalize();
     }
 
-    document.getElementById('camButtons').addEventListener('click', (e) => {
-      const key = e.target.dataset.cam;
-      if (key) flyToPreset(key);
-    });
+    const desiredPos = center.clone()
+      .addScaledVector(dir, distance)
+      .add(new THREE.Vector3(0, 0.15, 0));
 
-    document.getElementById('resetCamBtn').addEventListener('click', () => {
-      flyToPreset('overview');
-    });
+    document.querySelectorAll('#camButtons .model-btn').forEach(btn => btn.classList.remove('active'));
+    flyTo(desiredPos, center);
+  }
 
-    // Видеотекстура для медиаэкрана в 3D-зале
-    let mediaScreenObj = null;
-    let videoTexture = null;
-    let screenVideoEnabled = false;
+  document.getElementById('camButtons').addEventListener('click', (e) => {
+    const key = e.target.dataset.cam;
+    if (key) flyToPreset(key);
+  });
 
-    const screenVideoEl = document.createElement('video');
-    screenVideoEl.src = 'assets/media/video-montage.mp4';
-    screenVideoEl.loop = true;
-    screenVideoEl.muted = true;
-    screenVideoEl.playsInline = true;
-    screenVideoEl.crossOrigin = 'anonymous';
+  document.getElementById('resetCamBtn').addEventListener('click', () => {
+    pickedBadge.style.display = 'none';
+    flyToPreset('overview');
+  });
 
-    screenVideoBtn.addEventListener('click', async () => {
-      if (!mediaScreenObj) {
-        statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «04 / Медиакомпоненты»';
-        return;
-      }
-      if (!screenVideoEnabled) {
-        try {
-          if (!videoTexture) {
-            videoTexture = new THREE.VideoTexture(screenVideoEl);
-            videoTexture.colorSpace = THREE.SRGBColorSpace;
-          }
-          await screenVideoEl.play();
-          mediaScreenObj.traverse(child => {
-            if (child.isMesh && child.material) {
-              child.material = child.material.clone();
-              child.material.map = videoTexture;
-              child.material.emissiveMap = videoTexture;
-              child.material.emissive = new THREE.Color(0xffffff);
-              child.material.emissiveIntensity = 0.65;
-              child.material.needsUpdate = true;
-            }
-          });
-          screenVideoEnabled = true;
-          screenVideoBtn.classList.add('active');
-          screenVideoBtn.innerText = 'Видео на экране: Вкл';
-        } catch (err) {
-          console.error(err);
-          statusEl.innerText = 'Не удалось запустить видео на экране';
+  // --- ВИДЕО НА ЭКРАНЕ В 3D-ЗАЛЕ ---
+  let mediaScreenObj = null;
+  let videoTexture = null;
+  let screenVideoEnabled = false;
+
+  const screenVideoEl = document.createElement('video');
+  screenVideoEl.src = 'assets/media/video-montage.mp4';
+  screenVideoEl.loop = true;
+  screenVideoEl.muted = true;
+  screenVideoEl.playsInline = true;
+  screenVideoEl.crossOrigin = 'anonymous';
+
+  screenVideoBtn.addEventListener('click', async () => {
+    if (!mediaScreenObj) {
+      statusEl.innerText = 'Экран в 3D-модели не найден — видео доступно в разделе «04 / Медиакомпоненты»';
+      return;
+    }
+    if (!screenVideoEnabled) {
+      try {
+        if (!videoTexture) {
+          videoTexture = new THREE.VideoTexture(screenVideoEl);
+          videoTexture.colorSpace = THREE.SRGBColorSpace;
         }
-      } else {
-        screenVideoEl.pause();
-        screenVideoEnabled = false;
-        screenVideoBtn.classList.remove('active');
-        screenVideoBtn.innerText = 'Видео на экране: Выкл';
-      }
-    });
-
-    // Загрузка GLB (сперва по пути из вашего кода, при 404 — резервный корень)
-    const loader = new GLTFLoader();
-    const modelCandidates = [
-      new URL('./assets/3d/exhibition-model.glb', import.meta.url).href,
-      new URL('./exhibition-model.glb', import.meta.url).href
-    ];
-
-    let modelRoot = null;
-
-    function tryLoadModel(index) {
-      if (index >= modelCandidates.length) {
-        statusEl.innerText = 'Ошибка загрузки GLB: проверьте путь assets/3d/exhibition-model.glb';
-        return;
-      }
-      loader.load(
-        modelCandidates[index],
-        (gltf) => {
-          modelRoot = gltf.scene;
-          modelRoot.traverse(obj => {
-            if (obj.isMesh) {
-              obj.castShadow = true;
-              obj.receiveShadow = true;
-            }
-            if (obj.userData && obj.userData.isMediaScreen) {
-              mediaScreenObj = obj;
-            }
-          });
-          scene.add(modelRoot);
-
-          const box = new THREE.Box3().setFromObject(modelRoot);
-          if (!box.isEmpty()) {
-            const center = box.getCenter(new THREE.Vector3());
-            const size = box.getSize(new THREE.Vector3());
-            controls.target.copy(center);
-            presets.overview.target = [center.x, center.y, center.z];
-            presets.overview.pos = [
-              center.x,
-              center.y + Math.max(0.8, size.y * 0.25),
-              center.z + Math.max(3.5, size.z * 0.65)
-            ];
-            camera.position.set(...presets.overview.pos);
-            controls.update();
+        await screenVideoEl.play();
+        mediaScreenObj.traverse(child => {
+          if (child.isMesh && child.material) {
+            child.material = child.material.clone();
+            child.material.map = videoTexture;
+            child.material.emissiveMap = videoTexture;
+            child.material.emissive = new THREE.Color(0xffffff);
+            child.material.emissiveIntensity = 0.65;
+            child.material.needsUpdate = true;
           }
-          statusEl.innerText = mediaScreenObj
-            ? '3D-зал загружен · Найден медиаэкран'
-            : '3D-зал загружен · Текстуры и свет активны';
-        },
-        (xhr) => {
-          if (xhr.total > 0) {
-            statusEl.innerText = `Загрузка 3D-зала: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+        });
+        screenVideoEnabled = true;
+        screenVideoBtn.classList.add('active');
+        screenVideoBtn.innerText = 'Видео на экране: Вкл';
+      } catch (err) {
+        console.error(err);
+        statusEl.innerText = 'Не удалось запустить видео на экране';
+      }
+    } else {
+      screenVideoEl.pause();
+      screenVideoEnabled = false;
+      screenVideoBtn.classList.remove('active');
+      screenVideoBtn.innerText = 'Видео на экране: Выкл';
+    }
+  });
+
+  // --- ЗАГРУЗКА GLB ---
+  const loader = new GLTFLoader();
+  const modelCandidates = [
+    new URL('./assets/3d/exhibition-model.glb', import.meta.url).href,
+    new URL('./exhibition-model.glb', import.meta.url).href
+  ];
+
+  let modelRoot = null;
+
+  function tryLoadModel(index) {
+    if (index >= modelCandidates.length) {
+      statusEl.innerText = 'Ошибка загрузки GLB: проверьте путь assets/3d/exhibition-model.glb';
+      return;
+    }
+    loader.load(
+      modelCandidates[index],
+      (gltf) => {
+        modelRoot = gltf.scene;
+        modelRoot.traverse(obj => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
           }
-        },
-        () => tryLoadModel(index + 1)
-      );
+          if (obj.userData && obj.userData.isMediaScreen) {
+            mediaScreenObj = obj;
+          }
+        });
+        scene.add(modelRoot);
+
+        const box = new THREE.Box3().setFromObject(modelRoot);
+        if (!box.isEmpty()) {
+          const center = box.getCenter(new THREE.Vector3());
+          const size = box.getSize(new THREE.Vector3());
+          controls.target.copy(center);
+          presets.overview.target = [center.x, center.y, center.z];
+          presets.overview.pos = [
+            center.x,
+            center.y + Math.max(0.8, size.y * 0.25),
+            center.z + Math.max(3.5, size.z * 0.65)
+          ];
+          camera.position.set(...presets.overview.pos);
+          controls.update();
+        }
+        statusEl.innerText = '3D-зал загружен · Нажмите на картину для подлёта и описания';
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          statusEl.innerText = `Загрузка 3D-зала: ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+        }
+      },
+      () => tryLoadModel(index + 1)
+    );
+  }
+
+  tryLoadModel(0);
+
+  // --- КЛИК ПО ЭКСПОНАТАМ + АВТОПОДЛЁТ ---
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downPos = { x: 0, y: 0 };
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    downPos = { x: e.clientX, y: e.clientY };
+    animGoal = null;
+  });
+
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!modelRoot) return;
+    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+    if (dist > 5) return;
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObject(modelRoot, true);
+    if (!hits.length) {
+      pickedBadge.style.display = 'none';
+      return;
     }
 
-    tryLoadModel(0);
+    const firstHit = hits[0];
+    let cur = firstHit.object;
+    let targetNode = null;
+    let info = null;
 
-    // Клик по объектам в сцене
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let downPos = { x: 0, y: 0 };
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      downPos = { x: e.clientX, y: e.clientY };
-      animGoal = null;
-    });
-
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      if (!modelRoot) return;
-      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-      if (dist > 5) return;
-
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObject(modelRoot, true);
-      if (!hits.length) {
-        pickedBadge.style.display = 'none';
-        return;
+    while (cur) {
+      if (cur.userData && (cur.userData.paintingId || cur.userData.isArtPlane || cur.userData.isMediaScreen || cur.userData.wallId)) {
+        info = cur.userData;
+        targetNode = cur.userData.paintingId || cur.userData.isMediaScreen ? cur : (targetNode || cur);
+        if (cur.userData.paintingId || cur.userData.isMediaScreen) break;
       }
+      cur = cur.parent;
+    }
 
-      let cur = hits[0].object;
-      let info = null;
-      while (cur) {
-        if (cur.userData && (cur.userData.paintingId || cur.userData.isMediaScreen || cur.userData.wallId)) {
-          info = cur.userData;
-          break;
-        }
-        cur = cur.parent;
+    const art = resolveArtwork(info, firstHit.object.name, firstHit.object);
+
+    if (info?.isMediaScreen) {
+      pickedBadge.innerHTML = `<strong>Архивный видеокомментарий (1928–1930)</strong><br><span style="opacity:.8">«Страсти Жанны д’Арк» & «Земля»</span>`;
+      pickedBadge.style.display = 'block';
+      flyToObject(targetNode || firstHit.object, firstHit.point, firstHit.face?.normal);
+      return;
+    }
+
+    if (art) {
+      pickedBadge.innerHTML =
+        `<strong>${art.title}</strong>` +
+        (art.meta ? `<br><span style="opacity:.78">${art.meta}</span>` : '') +
+        (art.desc ? `<br><span style="display:block;margin-top:6px;opacity:.92">${art.desc}</span>` : '');
+      pickedBadge.style.display = 'block';
+      flyToObject(targetNode || firstHit.object, firstHit.point, firstHit.face?.normal);
+    } else if (info?.wallId) {
+      pickedBadge.innerHTML = `<strong>Стена: ${info.wallId}</strong>`;
+      pickedBadge.style.display = 'block';
+    } else {
+      pickedBadge.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!host.clientWidth || !host.clientHeight) return;
+    camera.aspect = host.clientWidth / host.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(host.clientWidth, host.clientHeight);
+  });
+
+  renderer.setAnimationLoop(() => {
+    if (animGoal) {
+      camera.position.lerp(animGoal.pos, 0.08);
+      controls.target.lerp(animGoal.target, 0.08);
+      if (camera.position.distanceTo(animGoal.pos) < 0.02 && controls.target.distanceTo(animGoal.target) < 0.02) {
+        animGoal = null;
       }
-
-      if (info) {
-        const title = info.title || info.paintingId || (info.isMediaScreen ? 'Медиаэкран' : info.wallId);
-        pickedBadge.innerHTML = `<strong>${title}</strong>${info.wallId ? `<br><span style="opacity:.75">${info.wallId}</span>` : ''}`;
-        pickedBadge.style.display = 'block';
-      } else {
-        pickedBadge.style.display = 'none';
-      }
-    });
-
-    window.addEventListener('resize', () => {
-      if (!host.clientWidth || !host.clientHeight) return;
-      camera.aspect = host.clientWidth / host.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(host.clientWidth, host.clientHeight);
-    });
-
-    renderer.setAnimationLoop(() => {
-      if (animGoal) {
-        camera.position.lerp(animGoal.pos, 0.08);
-        controls.target.lerp(animGoal.target, 0.08);
-        if (camera.position.distanceTo(animGoal.pos) < 0.02 && controls.target.distanceTo(animGoal.target) < 0.02) {
-          animGoal = null;
-        }
-      }
-      controls.update();
-      renderer.render(scene, camera);
-    });
-  </script>
-</body>
-</html>
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  });
+</script>
